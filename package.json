@@ -1,0 +1,12 @@
+{
+  "name": "north-sea-emergency-sim",
+  "version": "1.0.0",
+  "description": "Multiplayer team leadership simulation: 1 host + 5 players rescue 85 oil rig workers before a North Sea storm closes the window.",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "test": "node --test test/*.test.js"
+  },
+  "engines": { "node": ">=18" },
+  "license": "MIT"
+}

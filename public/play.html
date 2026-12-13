@@ -1,0 +1,190 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Crew · North Sea Emergency</title>
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;600&family=Barlow+Condensed:wght@600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/style.css">
+<style>
+.scene.mini{aspect-ratio:1.9/1;border-radius:14px}
+.me{display:flex;gap:12px;align-items:center}
+.conf{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px}
+.conf label{display:grid;place-items:center;min-height:48px;border-radius:10px;border:2px solid var(--line);background:var(--bg2);cursor:pointer;font-family:var(--head);font-size:22px}
+.conf input{position:absolute;opacity:0;pointer-events:none}
+.conf label:has(input:checked){border-color:var(--acc);background:#ff5a1f22}
+.conf label:has(input:focus-visible){outline:3px solid var(--acc2)}
+.secret{border:1px dashed #ffb34788;background:#ffb3470d}
+.cl{padding:12px;border-radius:10px;background:var(--bg2);border:1px solid var(--line);margin-bottom:10px}
+.cl.rumour{border-color:#ffcf5a66}
+main{display:grid;gap:16px}
+</style>
+</head>
+<body>
+<header class="top" id="top"></header>
+<div class="wrap" style="padding-top:16px"><div class="scene mini" id="sc" hidden><div class="cap" id="cap"></div></div></div>
+<main class="wrap sec" id="main"></main>
+<section class="wrap" id="chatbox" style="padding-bottom:40px" hidden></section>
+<script src="/common.js"></script>
+<script src="/scenes.js"></script>
+<script>
+{
+  const { esc, av, COLORS, STORY, ENDINGS } = NS;
+  const $ = id => document.getElementById(id);
+  const q = new URLSearchParams(location.search);
+  let code = (q.get('c') || '').toUpperCase();
+  let saved = code ? NS.store('nse-play-' + code) : null;
+  let V = null, draft = {}, draftRound = null, retroPick = null, sceneKey = null, stop = null;
+
+  const act = (type, extra) => NS.api(`/api/rooms/${code}/act`, { key: saved.key, type, ...extra }).catch(e => { NS.toast(e.message); throw e; });
+
+  if (!code) joinCode(); else if (!saved) pickRole(); else go();
+
+  function joinCode() {
+    $('top').innerHTML = `<div class="wrap"><span class="brand">North Sea <b>Emergency</b></span></div>`;
+    $('main').innerHTML = `<div class="card"><h2>Join your crew</h2><form id="f" class="row"><input id="c" placeholder="Room code" maxlength="5" style="text-transform:uppercase;flex:1 1 160px" aria-label="Room code"><button>Next</button></form></div>`;
+    $('f').onsubmit = e => { e.preventDefault(); const c = $('c').value.trim().toUpperCase(); if (c) location.search = '?c=' + encodeURIComponent(c); };
+  }
+
+  async function pickRole() {
+    $('top').innerHTML = `<div class="wrap"><span class="brand">North Sea <b>Emergency</b></span><span class="pill">Room ${esc(code)}</span></div>`;
+    let info;
+    try { info = await NS.api(`/api/rooms/${code}/info`); } catch (e) { $('main').innerHTML = `<div class="card"><h2>Room not found</h2><p>${esc(e.message)}</p><p><a href="/play">Try another code</a></p></div>`; return; }
+    $('main').innerHTML = `<div class="card"><h2>Choose your role</h2><p class="mute small">Each role sees private information nobody else sees. Keep your screen to yourself.</p>
+      <label for="nm" class="small">Your name</label><input id="nm" maxlength="24" autocomplete="name" placeholder="First name">
+      <div class="opts" style="margin-top:14px">${info.roles.map(r => { const p = info.players[r.id]; return `<label class="opt" style="${p ? 'opacity:.5' : ''}"><input type="radio" name="role" value="${r.id}" ${p ? 'disabled' : ''}><div class="row" style="flex-wrap:nowrap">${av(r.id)}<div><b>${esc(r.name)}</b><span class="mute">${p ? 'Taken by ' + esc(p.name) : esc(r.duty)}</span></div></div></label>`; }).join('')}</div>
+      <p style="margin-top:14px"><button id="go">Board the Skua Responder</button></p></div>`;
+    cap(`<div class="kicker">${esc(STORY[0].kicker)}</div><h2>${esc(STORY[0].title)}</h2>`); sceneTo($('sc'), 'title', '');
+    $('go').onclick = async () => {
+      const r = document.querySelector('input[name=role]:checked'); if (!r) return NS.toast('Pick a role');
+      try { const j = await NS.api(`/api/rooms/${code}/join`, { role: r.value, name: $('nm').value }); saved = { key: j.key, role: j.role }; NS.store('nse-play-' + code, saved); go(); }
+      catch (e) { NS.toast(e.message); pickRole(); }
+    };
+  }
+
+  function go() {
+    stop && stop();
+    stop = NS.connect(code, saved.key, v => { V = v; render(); }, () => { NS.toast('Lost your seat. Pick a role again.'); NS.store('nse-play-' + code, null); saved = null; pickRole(); });
+  }
+
+  let svgHolder = null;
+  function sceneTo(el, k, arg) {
+    el.hidden = false;
+    if (sceneKey === k + ':' + arg) return; sceneKey = k + ':' + arg;
+    if (svgHolder) svgHolder.remove();
+    svgHolder = document.createElement('div'); svgHolder.style.cssText = 'position:absolute;inset:0';
+    el.insertBefore(svgHolder, $('cap')); Scene(svgHolder, k, arg);
+  }
+  function cap(html) { $('cap').innerHTML = html; return ''; }
+
+  function header() {
+    const m = V.mine, r = m.role;
+    return `<div class="card"><div class="me">${av(r.id, 52)}<div style="flex:1"><b style="font-size:20px">${esc(r.name)}</b>
+      <div class="small mute">${esc((V.players[r.id] || {}).name || '')}${m.st !== 'on' ? ` · ${m.st === 'relief' ? 'ashore, advising by radio' : 'stood down, teammates cover'}` : ''}</div></div>
+      <div style="text-align:right"><div style="font-family:var(--head);font-size:30px;color:${NS.hpColor(m.hp)}">${m.hp}</div><div class="small mute">health</div></div></div>
+      <div class="hpbar" style="margin-top:10px"><i style="width:${m.hp}%;background:${NS.hpColor(m.hp)}"></i></div>
+      <p class="small" style="margin:6px 0 0;color:${NS.hpColor(m.hp)}">${esc(NS.hpLabel(m.hp))} · risk: ${esc(r.risk)}</p></div>`;
+  }
+  function clues() {
+    const m = V.mine;
+    return `<div class="card"><h3>Your private information</h3>${m.clues.map(c => `<div class="cl ${c.rumour ? 'rumour' : ''}"><b>${esc(c.title)}</b><p class="small" style="margin:4px 0 8px">${esc(c.text)}</p>
+      ${c.shared ? `<span class="small" style="color:var(--ok)">On the team board since L${c.shared}</span>` : V.phase !== 'debrief' ? `<button class="ghost small" data-share="${c.id}">Post to team board</button>` : ''}</div>`).join('')}
+      ${m.canVerify ? `<div class="cl rumour"><b>Check the radio message?</b><p class="small" style="margin:4px 0 8px">Call Brenna Alpha directly to confirm the report about the fire. Takes 15 minutes of mission time.</p><button class="ghost small" id="verify">Call the rig</button></div>` : ''}
+      ${V.verified ? `<p class="small" style="color:var(--warn);margin:0">The rig answered: the fire is NOT under control. The radio message was false.</p>` : ''}</div>`;
+  }
+  function secret() {
+    const m = V.mine;
+    return `<div class="card secret"><h3>Your secret orders</h3><p class="small" style="margin:0">${esc(m.bonus.text)} <span class="mute">Worth ${m.bonus.pts} personal points. Nobody else knows.</span></p></div>`;
+  }
+  function boardCard() {
+    const msgs = V.board.slice().reverse().map(b => b.msg
+      ? `<div class="clue" style="border-left-color:${COLORS[b.role]}"><span class="small mute">L${b.round} · ${esc((V.roles.find(r => r.id === b.role) || {}).short)}</span><br>${esc(b.text)}</div>`
+      : `<div class="clue" style="border-left-color:${COLORS[b.role]}"><b>${esc(b.title)}</b>${b.rumour ? (b.verified ? ' <span class="tag">checked: false</span>' : ' <span class="tag">unverified</span>') : ''}<br><span class="small">${esc(b.text)}</span></div>`).join('');
+    return `<div class="card board"><h3>Team board: shared clues</h3>${msgs || '<p class="small mute">No clues posted yet. Post yours from your private information.</p>'}</div>`;
+  }
+  function radio(name, opts, cur, disabled) {
+    return `<div class="opts">${opts.map(o => `<label class="opt"><input type="radio" name="${name}" value="${o.id}" ${cur === o.id ? 'checked' : ''} ${disabled ? 'disabled' : ''}><div><b>${esc(o.label)}${o.h ? ` · ${o.h} h` : ''}</b><span class="mute">${esc(o.note || '')}</span></div></label>`).join('')}</div>`;
+  }
+
+  let chatUp = null, lastStage = null;
+  function render() {
+    if (!chatUp) { $('chatbox').hidden = false; chatUp = NS.chat($('chatbox'), saved.role, t => act('say', { text: t })); }
+    chatUp(V);
+    $('top').innerHTML = NS.topbar(V);
+    const ph = V.phase, m = V.mine;
+    if (draftRound !== V.round) { draft = {}; draftRound = V.round; retroPick = null; }
+    const fresh = V.round + V.phase !== lastStage;
+    if (fresh) { lastStage = V.round + V.phase; window.scrollTo(0, 0); }
+    let html = header();
+    if (ph === 'lobby') {
+      html = cap(`<div class="kicker">${esc(STORY[0].kicker)}</div><h2>${esc(STORY[0].title)}</h2>`) + header() +
+        `<div class="card"><h3>Your role</h3><p>${esc(m.role.duty)}</p><p class="small"><b>Goal:</b> ${esc(m.role.goal)}</p><p class="small mute" style="margin:0">${esc(STORY[0].text)}</p></div>` + secret() + clues() +
+        `<p class="mute small">Waiting for the host to cast off.</p>`;
+      $('main').innerHTML = html; sceneTo($('sc'), 'title', ''); return bind();
+    }
+    if (ph === 'decide') {
+      const S = STORY[V.round]; const sub = m.mySub; const d = sub && !draft.vote ? { ...sub } : draft;
+      if (sub) Object.assign(draft, sub);
+      const capR = V.roles.find(r => r.id === V.captain);
+      const focus = V.focus && V.retroOpts.find(r => r.id === V.focus);
+      html = cap(`<div class="kicker">${esc(S.kicker)}</div><h2>${esc(S.title)}</h2>`) + header() +
+        `<div class="card"><div class="row" style="justify-content:space-between"><h3 style="margin:0">Situation</h3>${V.timerEnd ? `<span class="timer" data-timer>${NS.timerText(V)}</span>` : ''}</div><p style="margin-top:8px">${esc(S.text)}</p><p>${esc(V.brief)}</p>
+          <p class="small" style="margin:0">Captain this level: <b>${esc(capR.name)}</b>${m.isCaptain ? ' (you)' : ''}.${focus ? ` Crew promise: <b>${esc(focus.label)}</b>.` : ''}</p>
+          ${V.round === 4 && m.role.id === 'mgr' ? `<p class="small" style="color:var(--warn);margin:8px 0 0">You are on the satellite phone with the rescue authority for this whole level. Do not speak out loud to the crew: use the crew chat only.</p>` : ''}</div>` +
+        clues() +
+        (sub ? `<div class="card"><h3>Orders submitted</h3><p class="small">Waiting for ${5 - V.submitted.length} more crew member(s). You can change your orders until the host resolves the level.</p><button class="ghost" id="unsub">Change my orders</button></div>`
+        : `<form class="card grid" id="orders">
+          <div><h3>What should the team do?</h3>${radio('vote', V.team, d.vote)}</div>
+          ${m.isCaptain ? `<div><h3>Captain's final call</h3><p class="small mute" style="margin-top:-4px">Hear the crew first. This decides the level.</p>${radio('final', V.team, d.final)}</div>` : ''}
+          <div><h3>${esc(m.decision.q)}</h3>${radio('choice', m.decision.opts, d.choice)}</div>
+          ${m.needsFit ? `<div><h3>Fitness for duty</h3><p class="small mute" style="margin-top:-4px">Your health is ${m.hp}. Relief crew slots left: ${m.reliefLeft}.</p>${radio('fit', m.fitOpts.filter(f => !(f.id === 'stay' && m.hp < 20)), d.fit)}</div>` : ''}
+          <div><h3>Captain's log: how sure are you?</h3><p class="small mute" style="margin-top:-4px">1 = guessing, 5 = certain. Private.</p><div class="conf">${[1, 2, 3, 4, 5].map(n => `<label><input type="radio" name="conf" value="${n}" ${+d.conf === n ? 'checked' : ''}>${n}</label>`).join('')}</div></div>
+          <button>Submit my orders</button></form>`) + secret() + boardCard();
+      $('main').innerHTML = html; sceneTo($('sc'), String(V.round), ''); return bind();
+    }
+    if (ph === 'outcome') {
+      const o = V.outcome, last = o.round === 5;
+      html = cap(`<div class="kicker">Level ${o.round} · outcome</div><h2>${esc(o.team)}</h2>`) + header() +
+        `<div class="card feed ${fresh ? 'anim' : ''}"><h3>Ship's log</h3>${o.pub.map((l, i) => `<p style="animation-delay:${i * .3}s">${esc(l)}</p>`).join('')}</div>` +
+        (m.priv.length ? `<div class="card"><h3>What happened to you</h3>${m.priv.map(l => `<p class="small" style="margin:0 0 4px">${esc(l)}</p>`).join('')}</div>` : '') +
+        (last ? `<p class="mute">Look at the host screen for the debrief.</p>` : `<div class="card"><h3>Crew radio check-in</h3><p class="small">One thing the crew should do better on the next leg:</p>
+          ${radio('retro', V.retroOpts, m.myRetro || retroPick)}<p style="margin-top:12px"><button id="retro" ${m.myRetro ? 'class="ghost"' : ''}>${m.myRetro ? 'Checked in. Change?' : 'Check in'}</button></p></div>`) + boardCard();
+      $('main').innerHTML = html; sceneTo($('sc'), last ? 'end' : String(o.round), last && V.score ? V.score.ending === 'home' : ''); return bind();
+    }
+    if (ph === 'debrief') {
+      const sc = V.score, E = ENDINGS[sc.ending];
+      html = cap(`<div class="kicker">Dawn, 23 November</div><h2>${esc(E.title)}</h2>`) + 
+        `<div class="card"><p>${esc(E.text)}</p><div class="row" style="gap:28px"><div><div class="small mute">Team score</div><div class="big" style="font-size:64px">${sc.total}</div></div><div><div class="small mute">Workers home</div><div class="big" style="font-size:64px;color:var(--acc2)">${V.status.rescued}/85</div></div></div>
+        <p style="color:${sc.gate ? 'var(--ok)' : 'var(--bad)'};margin:0"><b>Safety gate ${sc.gate ? 'passed' : 'failed'}</b></p></div>` +
+        `<div class="card secret"><h3>Your secret orders</h3><p>${esc(m.bonus.text)}</p><p style="margin:0;color:${m.bonus.won ? 'var(--warn)' : 'var(--mute)'}"><b>${m.bonus.won ? `You earned the ${m.bonus.pts} personal points.` : 'You did not earn them.'}</b> Was it worth what it cost the team?</p></div>` +
+        header() + `<p class="mute">The full leadership report is on the host screen.</p>`;
+      $('main').innerHTML = html; sceneTo($('sc'), 'end', sc.ending === 'home'); return bind();
+    }
+  }
+
+  function bind() {
+    document.querySelectorAll('[data-share]').forEach(b => b.onclick = () => act('share', { clue: b.dataset.share }));
+    $('verify') && ($('verify').onclick = () => act('verify'));
+    $('unsub') && ($('unsub').onclick = () => { act('unsubmit'); });
+    const f = $('orders');
+    if (f) {
+      f.onchange = e => { if (e.target.name) draft[e.target.name] = e.target.value; };
+      f.onsubmit = async e => {
+        e.preventDefault();
+        const g = n => (f.querySelector(`input[name=${n}]:checked`) || {}).value;
+        const sub = { vote: g('vote'), choice: g('choice'), conf: +g('conf'), fit: g('fit'), final: g('final') };
+        if (!sub.vote || !sub.choice || !sub.conf || (V.mine.isCaptain && !sub.final) || (V.mine.needsFit && !sub.fit)) return NS.toast('Answer every question first');
+        try { await act('submit', { sub }); } catch (err) { /* toast shown */ }
+      };
+    }
+    document.querySelectorAll('input[name=retro]').forEach(i => i.onchange = () => { retroPick = i.value; });
+    $('retro') && ($('retro').onclick = () => { const p = (document.querySelector('input[name=retro]:checked') || {}).value; if (!p) return NS.toast('Pick one'); act('retro', { pick: p }); });
+  }
+
+  setInterval(() => { if (V) document.querySelectorAll('[data-timer]').forEach(t => { t.textContent = NS.timerText(V); }); }, 1000);
+}
+</script>
+</body>
+</html>

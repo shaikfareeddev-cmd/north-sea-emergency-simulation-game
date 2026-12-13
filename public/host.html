@@ -1,0 +1,183 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Host · North Sea Emergency</title>
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;600&family=Barlow+Condensed:wght@600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/style.css">
+</head>
+<body>
+<header class="top" id="top"></header>
+<main class="wrap sec">
+  <div class="scene" id="scene"><div class="cap" id="cap"></div></div>
+  <div id="main" style="margin-top:20px"></div>
+  <section id="chatbox" style="margin-top:20px"></section>
+</main>
+<script src="/common.js"></script>
+<script src="/scenes.js"></script>
+<script>
+{
+  const { esc, av, COLORS, STORY, ENDINGS } = NS;
+  const code = (location.hash.slice(1) || '').toUpperCase();
+  const key = NS.store('nse-host-' + code);
+  const $ = id => document.getElementById(id);
+  let V = null, sceneKey = null, sceneEl = null;
+  const NAME = id => (V.roles.find(r => r.id === id) || {}).short || id;
+  const FULL = id => (V.roles.find(r => r.id === id) || {}).name || id;
+
+  if (!code || !key) {
+    $('main').innerHTML = `<div class="card"><h2>No room on this device</h2><p>Create a room from the <a href="/">start page</a>.</p></div>`;
+  } else {
+    NS.connect(code, key, v => { V = v; render(); }, () => NS.toast('Connection lost. Reload the page to reconnect.'));
+  }
+
+  const act = (type, extra) => NS.api(`/api/rooms/${code}/act`, { key, type, ...extra }).catch(e => NS.toast(e.message));
+
+  function setScene(k, arg) {
+    if (sceneKey === k) return; sceneKey = k;
+    const holder = $('scene'); const cap = $('cap');
+    if (sceneEl) sceneEl.remove();
+    sceneEl = document.createElement('div'); sceneEl.style.cssText = 'position:absolute;inset:0';
+    holder.insertBefore(sceneEl, cap); Scene(sceneEl, k, arg);
+  }
+  function caption(kicker, title, text) {
+    $('cap').innerHTML = `<div class="kicker">${esc(kicker)}</div><h2>${esc(title)}</h2>${text ? `<p style="max-width:75ch;margin:0">${esc(text)}</p>` : ''}`;
+  }
+
+  function roleStrip(mode) {
+    return `<div class="roles">${V.roles.map(r => {
+      const p = V.players[r.id]; const sub = V.submitted.includes(r.id); const ret = (V.retroDone || []).includes(r.id);
+      const done = mode === 'decide' ? sub : mode === 'outcome' ? ret : !!p;
+      const st = V.onDuty[r.id];
+      return `<div class="role ${done ? 'sub' : ''}">${av(r.id)}<div><b>${esc(r.short)}${V.captain === r.id && mode === 'decide' ? ' · Captain' : ''}</b><div class="small mute"><span class="dot ${p && p.online ? 'on' : ''}"></span> ${p ? esc(p.name) : 'Open seat'}</div>
+        <div class="small" style="color:${done ? 'var(--ok)' : 'var(--mute)'}">${mode === 'decide' ? (sub ? 'Orders in' : 'Deciding') : mode === 'outcome' ? (ret ? 'Checked in' : '') : ''}${st !== 'on' ? ` · ${st === 'relief' ? 'ashore, advising' : 'stood down'}` : ''}</div>
+        ${mode === 'lobby' && p ? `<button class="ghost small" data-free="${r.id}">Free seat</button>` : ''}</div></div>`;
+    }).join('')}</div>`;
+  }
+  function board() {
+    if (!V.board.length) return `<p class="mute small">No messages yet. Players can post their clues and short radio messages here.</p>`;
+    return V.board.slice().reverse().map(b => b.msg
+      ? `<div class="clue" style="border-left-color:${COLORS[b.role]}"><span class="small mute">L${b.round} · ${esc(NAME(b.role))} on the radio</span><br>${esc(b.text)}</div>`
+      : `<div class="clue" style="border-left-color:${COLORS[b.role]}"><b>${esc(b.title)}</b> <span class="small mute">· shared by ${esc(NAME(b.role))}, L${b.round}${b.rumour ? (b.verified ? ' · checked by radio: FALSE' : ' · unverified') : ''}</span><br><span class="small">${esc(b.text)}</span></div>`).join('');
+  }
+
+  let chatUp = null, lastStage = null, fresh = false;
+  function render() {
+    if (!chatUp) chatUp = NS.chat($('chatbox'), 'host', t => act('say', { text: t }));
+    chatUp(V);
+    $('top').innerHTML = NS.topbar(V, `<span class="pill">Room <b style="font-family:var(--head);font-size:18px;color:var(--acc2)">${esc(V.code)}</b></span>`);
+    const ph = V.phase;
+    const stage = V.round + ':' + ph;
+    fresh = stage !== lastStage;
+    if (fresh) { lastStage = stage; window.scrollTo(0, 0); }
+    if (ph === 'lobby') return lobby();
+    if (ph === 'decide') return decide();
+    if (ph === 'outcome') return outcome();
+    if (ph === 'debrief') return debrief();
+  }
+
+  function lobby() {
+    setScene('title'); caption(STORY[0].kicker, STORY[0].title, STORY[0].text);
+    const url = `${location.origin}/play?c=${V.code}`;
+    const n = Object.values(V.players).filter(Boolean).length;
+    $('main').innerHTML = `<div class="two"><div class="card"><p class="mute" style="margin:0">Players join at</p><h2 style="word-break:break-all">${esc(location.host)}/play</h2>
+      <p class="mute" style="margin:0">with room code</p><div class="code">${esc(V.code)}</div>
+      <p class="small mute" style="margin-top:10px">Direct link: <a href="${esc(url)}" target="_blank" rel="noopener">${esc(url)}</a></p></div>
+      <div class="card"><h3>Before you sail</h3><p class="small">Every player has private clues, health and secret orders. Nobody may show their screen to anyone else. Talk, write on the team board, and decide together.</p>
+      <p class="small">Each level: the discussion window opens (${V.minutes ? V.minutes + ' min' : 'no time-box'}), everyone submits orders privately, the captain of the level makes the final call. Then the crew radio check-in decides what to do better next leg.</p>
+      <p><button id="start" ${n ? '' : 'disabled'}>Cast off: start Level 1</button></p><p class="small mute">${n}/5 crew aboard. Empty seats get cautious default orders.</p></div></div>
+      <h3 style="margin-top:20px">Crew</h3>${roleStrip('lobby')}`;
+    $('start') && ($('start').onclick = () => act('start'));
+    document.querySelectorAll('[data-free]').forEach(b => b.onclick = () => act('free', { role: b.dataset.free }));
+  }
+
+  function decide() {
+    const S = STORY[V.round];
+    setScene(String(V.round)); caption(S.kicker, S.title, S.text);
+    const focus = V.focus && V.retroOpts.find(r => r.id === V.focus);
+    const all = V.submitted.length === 5;
+    $('main').innerHTML = `<div class="two"><div class="grid">
+      ${NS.stats(V.status)}
+      <div class="card"><h3>Situation</h3><p>${esc(V.brief)}</p>
+        <div class="opts">${V.team.map(t => `<div class="opt" style="cursor:default"><div><b>${esc(t.label)}${t.h ? ` · ${t.h} h` : ''}</b><span class="mute">${esc(t.note)}</span></div></div>`).join('')}</div></div>
+      <div class="card board"><h3>Team board</h3>${board()}</div></div>
+      <div class="grid" style="align-content:start">
+        <div class="card"><div class="row" style="justify-content:space-between"><h3 style="margin:0">Captain this level</h3>${V.timerEnd ? `<span class="timer" data-timer>${NS.timerText(V)}</span>` : ''}</div>
+          <div class="row" style="margin-top:10px">${av(V.captain, 56)}<div><b style="font-size:20px">${esc(FULL(V.captain))}</b><div class="small mute">makes the final team call after hearing everyone</div></div></div>
+          ${focus ? `<p class="small" style="margin:12px 0 0">Crew promise from the last check-in: <b>${esc(focus.label)}</b></p>` : ''}
+          ${V.round === 4 ? `<p class="small" style="margin:12px 0 0;color:var(--warn)">The Platform Manager is on the satellite phone with the rescue authority for this whole level and may only communicate through the crew chat.</p>` : ''}</div>
+        ${roleStrip('decide')}
+        <div class="card"><div class="row"><button id="res" ${all ? '' : 'disabled'}>Resolve level ${V.round}</button>
+          <button class="ghost" id="force">Resolve now with default orders</button>
+          ${V.minutes ? `<button class="ghost small" id="plus">+1 min</button>` : ''}</div>
+          <p class="small mute" style="margin:10px 0 0">${all ? 'All orders are in.' : `${V.submitted.length}/5 orders in. Missing orders get cautious defaults and cost 30 minutes of mission time.`}</p></div>
+      </div></div>`;
+    $('res').onclick = () => act('resolve');
+    $('force').onclick = () => act('resolve', { force: true });
+    $('plus') && ($('plus').onclick = () => act('timer', { seconds: 60 }));
+  }
+
+  function outcome() {
+    const o = V.outcome; const S = STORY[o.round];
+    setScene(o.round === 5 ? 'end' : String(o.round), o.round === 5 && V.score ? V.score.ending === 'home' : false);
+    caption(`Level ${o.round} · outcome`, o.team, `Captain's call: ${FULL(o.captain)}.`);
+    const last = o.round === 5;
+    $('main').innerHTML = `<div class="two"><div class="grid"><div class="card feed ${fresh ? 'anim' : ''}"><h3>Ship's log</h3>${o.pub.map((l, i) => `<p style="animation-delay:${i * 0.35}s">${esc(l)}</p>`).join('')}</div>${NS.stats(V.status)}</div>
+      <div class="grid" style="align-content:start">${last ? '' : `<div class="card"><h3>Crew radio check-in</h3><p class="small">Each player answers on their phone: what should we do better on the next leg? The most-picked answer becomes the crew's promise for Level ${o.round + 1}.</p>${roleStrip('outcome')}</div>`}
+      <div class="card"><button id="next">${last ? 'Open the debrief' : `Sail on to Level ${o.round + 1}`}</button></div>
+      <div class="card board"><h3>Team board</h3>${board()}</div></div></div>`;
+    $('next').onclick = () => act('next');
+  }
+
+  function debrief() {
+    const sc = V.score, E = ENDINGS[sc.ending];
+    setScene('end', sc.ending === 'home');
+    caption('Dawn, 23 November', E.title, E.text);
+    const col = p => p.v / p.max >= .75 ? 'var(--ok)' : p.v / p.max >= .45 ? 'var(--warn)' : 'var(--bad)';
+    const rounds = [1, 2, 3, 4, 5];
+    $('main').innerHTML = `
+      <div class="two"><div class="card"><div class="row" style="align-items:flex-end;gap:24px"><div><div class="small mute">Team score</div><div class="big">${sc.total}<span style="font-size:.4em" class="mute">/100</span></div></div>
+        <div><div class="big" style="font-size:clamp(40px,6vw,72px);color:var(--acc2)">${V.status.rescued}/85</div><div class="small mute">workers safely returned · ${V.status.fish ?? 0}/6 fishermen safe</div></div></div>
+        <p style="margin-top:14px;color:${sc.gate ? 'var(--ok)' : 'var(--bad)'}"><b>Safety gate: ${sc.gate ? 'passed' : 'failed'}.</b> ${sc.gate ? '' : 'Serious avoidable harm or an unsafe operation means the mission is not a success, whatever the points.'}</p>
+        <div class="bars" style="margin-top:16px">${sc.parts.map(p => `<div class="b"><span class="small">${esc(p.label)}</span><div class="t"><i style="width:${p.v / p.max * 100}%;background:${col(p)}"></i></div><b>${p.v}/${p.max}</b></div><p class="small mute" style="margin:-6px 0 10px">${esc(p.note)}</p>`).join('')}</div></div>
+      <div class="card"><h3>Secret orders revealed</h3><p class="small mute">Each player had a private bonus that quietly pulled against the team.</p>
+        ${V.roles.map(r => { const b = V.bonuses[r.id]; return `<div class="row" style="margin-bottom:10px;flex-wrap:nowrap">${av(r.id)}<div><b>${esc(r.short)}</b> <span class="small" style="color:${b.won ? 'var(--warn)' : 'var(--mute)'}">${b.won ? `took the ${b.pts} bonus points` : 'did not chase it'}</span><div class="small mute">${esc(b.text)}</div></div></div>`; }).join('')}</div></div>
+
+      <div class="card" style="margin-top:20px"><h3>Leadership report</h3>
+        <div class="scroll"><table><thead><tr><th>Level</th><th>Captain</th><th>Final call</th><th>Crew agreeing</th><th>Captain's log confidence</th><th>How it went</th><th>Orders in</th><th>Crew promise</th></tr></thead><tbody>
+        ${V.log.map(l => `<tr><td>L${l.round}</td><td>${esc(NAME(l.captain))}</td><td>${esc(l.team)}${l.overruled ? ' <span class="tag">overruled majority</span>' : ''}</td><td>${l.agree}/5</td><td>${l.confAvg}/5</td><td>${Math.round(l.quality * 100)}%</td>
+          <td>${l.decideSecs != null ? Math.floor(l.decideSecs / 60) + 'm ' + (l.decideSecs % 60) + 's' : ''}${l.late.length || l.auto.length ? ' <span class="tag">time-box missed</span>' : ''}</td>
+          <td>${l.focus ? esc(V.retroOpts.find(r => r.id === l.focus).label) + (l.followed ? ' ✓ kept' : ' ✗ broken') : ''}</td></tr>`).join('')}</tbody></table></div></div>
+
+      <div class="two" style="margin-top:20px"><div class="card"><h3>Confidence against reality</h3><p class="small mute">Average captain's log confidence (scaled to 100) against how each level actually went. A wide gap means over- or under-confidence.</p><div id="c-conf"></div></div>
+        <div class="card"><h3>Mission clock against the real window</h3><p class="small mute">The real helicopter window closed at hour ${V.trueDeadline}; the shared forecast said 22.</p><div id="c-time"></div></div></div>
+      <div class="two" style="margin-top:20px"><div class="card"><h3>Crew health</h3><div id="c-hp"></div></div>
+        <div class="card"><h3>When was each clue shared?</h3>
+          <div class="scroll"><table><thead><tr><th>Clue</th><th>Holder</th><th>Needed by</th><th>Shared</th></tr></thead><tbody>
+          ${V.sharedWhen.map(c => `<tr><td>${esc(c.title)}${c.rumour ? ' <span class="tag">false rumour</span>' : ''}</td><td>${esc(NAME(c.role))}</td><td>${c.by ? 'L' + c.by : ''}</td><td style="color:${c.rumour ? (c.round ? 'var(--warn)' : 'var(--ok)') : c.round == null ? 'var(--bad)' : c.round <= c.by ? 'var(--ok)' : 'var(--warn)'}">${c.round == null ? (c.rumour ? 'not spread' : 'never') : 'L' + c.round}</td></tr>`).join('')}</tbody></table></div></div></div>
+
+      <div class="card" style="margin-top:20px"><h3>Debrief questions</h3><ol>
+        <li>Which hidden information changed your decisions, and which arrived too late?</li>
+        <li>Who held the secret orders that pulled against the team? Did anyone notice?</li>
+        <li>When a captain overruled the crew, was it leadership or a failure to listen?</li>
+        <li>Did anyone check the radio rumour before acting on it? Did the deposit at Storholm change the repair choice?</li>
+        <li>Where did speed beat safety, or safety beat speed? Which time-box hurt most?</li>
+        <li>How did injuries and stand-downs change the team's workload? Did anyone hide one?</li>
+        <li>Which crew promise from the radio check-ins actually changed behaviour?</li></ol>
+        <div class="row"><a class="btn ghost" href="/api/rooms/${esc(V.code)}/export?key=${encodeURIComponent(key)}">Download results (JSON)</a><a class="btn ghost" href="/api/rooms/${esc(V.code)}/export?format=csv&key=${encodeURIComponent(key)}">Download per-level data (CSV)</a></div></div>`;
+    const xl = rounds.map(n => 'L' + n);
+    NS.lineChart($('c-conf'), [
+      { name: 'Confidence', color: '#ffb347', values: V.log.map(l => Math.round(l.confAvg / 5 * 100)) },
+      { name: 'Outcome', color: '#5fd0a0', values: V.log.map(l => Math.round(l.quality * 100)) }], xl, { max: 100, ticks: [0, 50, 100] });
+    NS.lineChart($('c-time'), [{ name: 'Elapsed h', color: '#ff5a1f', values: [0, ...V.history.map(h => h.t)] }], ['Start', ...xl], { max: 24, ticks: [0, 12, 24], hline: V.trueDeadline, hlabel: 'real window' });
+    NS.lineChart($('c-hp'), V.roles.map(r => ({ name: r.short, color: COLORS[r.id], values: [r.hp, ...V.hpHistory.map(h => h[r.id])] })), ['Start', ...xl], { max: 100, ticks: [0, 40, 80, 100] });
+  }
+
+  setInterval(() => { if (V) document.querySelectorAll('[data-timer]').forEach(t => { t.textContent = NS.timerText(V); }); }, 1000);
+}
+</script>
+</body>
+</html>

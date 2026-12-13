@@ -1,0 +1,8 @@
+services:
+  - type: web
+    name: north-sea-emergency
+    runtime: node
+    plan: free
+    buildCommand: "echo no build step"
+    startCommand: node server.js
+    healthCheckPath: /healthz
