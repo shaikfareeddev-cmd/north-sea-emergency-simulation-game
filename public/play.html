@@ -19,16 +19,29 @@
 .secret{border:1px dashed #ffb34788;background:#ffb3470d}
 .cl{padding:12px;border-radius:10px;background:var(--bg2);border:1px solid var(--line);margin-bottom:10px}
 .cl.rumour{border-color:#ffcf5a66}
-main{display:grid;gap:16px}
+#main,#L,#Rb{display:grid;gap:16px;align-content:start}
+.pl{display:grid;gap:16px;grid-template-columns:minmax(0,1fr);padding-block:16px}
+#C{order:1;display:grid;gap:16px;align-content:start}#L{order:2}#R{order:3;display:grid;gap:16px;align-content:start}
+@media(min-width:1000px){
+  .pl{grid-template-columns:300px minmax(0,1fr) 330px;align-items:start}
+  #C{order:2}#L{order:1}#R{order:3}
+  #L,#R{position:sticky;top:78px;max-height:calc(100vh - 92px);overflow-y:auto;scrollbar-width:thin}
+  .scene.mini{aspect-ratio:2.3/1}
+  .chat .msgs{max-height:42vh}
+}
 </style>
 </head>
 <body>
 <header class="top" id="top"></header>
-<div class="wrap" style="padding-top:16px"><div class="scene mini" id="sc" hidden><div class="cap" id="cap"></div></div></div>
-<main class="wrap sec" id="main"></main>
-<section class="wrap" id="chatbox" style="padding-bottom:40px" hidden></section>
+<div class="wrap pl">
+  <aside id="L" aria-label="Your badge and private information"></aside>
+  <section id="C"><div class="scene mini" id="sc" hidden><div class="cap" id="cap"></div></div><main id="main"></main></section>
+  <aside id="R" aria-label="Team board and crew chat"><div id="Rb"></div><div id="chatbox" hidden></div></aside>
+</div>
 <script src="/common.js"></script>
 <script src="/scenes.js"></script>
+<script src="/portraits.js"></script>
+<script src="/audio.js"></script>
 <script>
 {
   const { esc, av, COLORS, STORY, ENDINGS } = NS;
@@ -81,17 +94,18 @@ main{display:grid;gap:16px}
 
   function header() {
     const m = V.mine, r = m.role;
-    return `<div class="card"><div class="me">${av(r.id, 52)}<div style="flex:1"><b style="font-size:20px">${esc(r.name)}</b>
-      <div class="small mute">${esc((V.players[r.id] || {}).name || '')}${m.st !== 'on' ? ` · ${m.st === 'relief' ? 'ashore, advising by radio' : 'stood down, teammates cover'}` : ''}</div></div>
-      <div style="text-align:right"><div style="font-family:var(--head);font-size:30px;color:${NS.hpColor(m.hp)}">${m.hp}</div><div class="small mute">health</div></div></div>
-      <div class="hpbar" style="margin-top:10px"><i style="width:${m.hp}%;background:${NS.hpColor(m.hp)}"></i></div>
-      <p class="small" style="margin:6px 0 0;color:${NS.hpColor(m.hp)}">${esc(NS.hpLabel(m.hp))} · risk: ${esc(r.risk)}</p></div>`;
+    return `<div class="badge-card" style="--rc:${COLORS[r.id]}"><div class="tagline">SKUA RESPONDER · CREW BADGE</div><div class="id" style="margin-top:8px">${av(r.id, 92, m.hp)}<div style="flex:1"><h2>${esc(r.name)}</h2>
+      <div class="small mute">${esc((V.players[r.id] || {}).name || '')}${m.st !== 'on' ? ` · ${m.st === 'relief' ? 'ashore, advising by radio' : 'stood down, teammates cover'}` : ''}</div>
+      <div style="font-family:var(--head);font-size:26px;color:${NS.hpColor(m.hp)};line-height:1.1;margin-top:4px">${m.hp}<span class="small mute"> health</span></div></div></div>
+      <p class="small" style="margin:10px 0 0;color:${NS.hpColor(m.hp)}">${esc(NS.hpLabel(m.hp))}</p><p class="small mute" style="margin:0">Personal risk: ${esc(r.risk)}</p></div>`;
   }
+  const opened = new Set(NS.store('nse-open-' + code) || []);
   function clues() {
     const m = V.mine;
-    return `<div class="card"><h3>Your private information</h3>${m.clues.map(c => `<div class="cl ${c.rumour ? 'rumour' : ''}"><b>${esc(c.title)}</b><p class="small" style="margin:4px 0 8px">${esc(c.text)}</p>
-      ${c.shared ? `<span class="small" style="color:var(--ok)">On the team board since L${c.shared}</span>` : V.phase !== 'debrief' ? `<button class="ghost small" data-share="${c.id}">Post to team board</button>` : ''}</div>`).join('')}
-      ${m.canVerify ? `<div class="cl rumour"><b>Check the radio message?</b><p class="small" style="margin:4px 0 8px">Call Brenna Alpha directly to confirm the report about the fire. Takes 15 minutes of mission time.</p><button class="ghost small" id="verify">Call the rig</button></div>` : ''}
+    return `<div class="card"><h3>Private dispatches</h3><p class="small mute" style="margin-top:-4px">For your eyes only. Tap to open. Post to the team board when you choose.</p>${m.clues.map(c => `<div class="env ${c.rumour ? 'rumour' : ''}" style="--rc:${COLORS[m.role.id]}">${opened.has(c.id) || c.shared
+      ? `<div class="open"><b>${esc(c.title)}</b><p class="small" style="margin:4px 0 8px">${esc(c.text)}</p>${c.shared ? `<span class="small" style="color:#2f7a55;font-weight:600">On the team board since L${c.shared}</span>` : V.phase !== 'debrief' ? `<button class="ghost small" data-share="${c.id}">Post to team board</button>` : ''}</div>`
+      : `<button class="seal" data-open="${c.id}"><span class="wax">${NS.INIT[m.role.id]}</span><span><b>${c.rumour ? 'Radio intercept' : 'Sealed dispatch'}</b><br><span class="small">Tap to open</span></span></button>`}</div>`).join('')}
+      ${m.canVerify ? `<div class="env rumour"><div class="open"><b>Check the radio message?</b><p class="small" style="margin:4px 0 8px">Call Brenna Alpha directly to confirm the report about the fire. Costs 15 minutes of mission time.</p><button class="ghost small" id="verify">Call the rig</button></div></div>` : ''}
       ${V.verified ? `<p class="small" style="color:var(--warn);margin:0">The rig answered: the fire is NOT under control. The radio message was false.</p>` : ''}</div>`;
   }
   function secret() {
@@ -108,32 +122,34 @@ main{display:grid;gap:16px}
     return `<div class="opts">${opts.map(o => `<label class="opt"><input type="radio" name="${name}" value="${o.id}" ${cur === o.id ? 'checked' : ''} ${disabled ? 'disabled' : ''}><div><b>${esc(o.label)}${o.h ? ` · ${o.h} h` : ''}</b><span class="mute">${esc(o.note || '')}</span></div></label>`).join('')}</div>`;
   }
 
-  let chatUp = null, lastStage = null;
+  let chatUp = null, lastStage = null, lastSig = null;
   function render() {
     if (!chatUp) { $('chatbox').hidden = false; chatUp = NS.chat($('chatbox'), saved.role, t => act('say', { text: t })); }
     chatUp(V);
+    const sig = JSON.stringify({ ...V, chat: null, now: null, timerEnd: null, players: V.mine.mySub || V.phase !== 'decide' ? V.players : null, submitted: V.mine.mySub ? V.submitted : null });
+    if (sig === lastSig) return; lastSig = sig;
     $('top').innerHTML = NS.topbar(V);
     const ph = V.phase, m = V.mine;
     if (draftRound !== V.round) { draft = {}; draftRound = V.round; retroPick = null; }
     const fresh = V.round + V.phase !== lastStage;
     if (fresh) { lastStage = V.round + V.phase; window.scrollTo(0, 0); }
-    let html = header();
+    let html = '';
+    const put = (c, l, r) => { $('main').innerHTML = c; $('L').innerHTML = l; $('Rb').innerHTML = r; };
     if (ph === 'lobby') {
-      html = cap(`<div class="kicker">${esc(STORY[0].kicker)}</div><h2>${esc(STORY[0].title)}</h2>`) + header() +
-        `<div class="card"><h3>Your role</h3><p>${esc(m.role.duty)}</p><p class="small"><b>Goal:</b> ${esc(m.role.goal)}</p><p class="small mute" style="margin:0">${esc(STORY[0].text)}</p></div>` + secret() + clues() +
-        `<p class="mute small">Waiting for the host to cast off.</p>`;
-      $('main').innerHTML = html; sceneTo($('sc'), 'title', ''); return bind();
+      cap(`<div class="kicker">${esc(STORY[0].kicker)}</div><h2>${esc(STORY[0].title)}</h2>`);
+      put(`<div class="card"><h3>Your role</h3><p>${esc(m.role.duty)}</p><p class="small"><b>Goal:</b> ${esc(m.role.goal)}</p><p class="small mute" style="margin:0">${esc(STORY[0].text)}</p></div><p class="mute small">Waiting for the host to cast off. Open your sealed dispatches and say hello in the crew chat.</p>`,
+        header() + secret() + clues(), boardCard());
+      sceneTo($('sc'), 'title', ''); return bind();
     }
     if (ph === 'decide') {
       const S = STORY[V.round]; const sub = m.mySub; const d = sub && !draft.vote ? { ...sub } : draft;
       if (sub) Object.assign(draft, sub);
       const capR = V.roles.find(r => r.id === V.captain);
       const focus = V.focus && V.retroOpts.find(r => r.id === V.focus);
-      html = cap(`<div class="kicker">${esc(S.kicker)}</div><h2>${esc(S.title)}</h2>`) + header() +
-        `<div class="card"><div class="row" style="justify-content:space-between"><h3 style="margin:0">Situation</h3>${V.timerEnd ? `<span class="timer" data-timer>${NS.timerText(V)}</span>` : ''}</div><p style="margin-top:8px">${esc(S.text)}</p><p>${esc(V.brief)}</p>
+      cap(`<div class="kicker">${esc(S.kicker)}</div><h2>${esc(S.title)}</h2>`);
+      html = `<div class="card"><div class="row" style="justify-content:space-between"><h3 style="margin:0">Situation</h3>${V.timerEnd ? `<span class="timer" data-timer>${NS.timerText(V)}</span>` : ''}</div><p style="margin-top:8px">${esc(S.text)}</p><p>${esc(V.brief)}</p>
           <p class="small" style="margin:0">Captain this level: <b>${esc(capR.name)}</b>${m.isCaptain ? ' (you)' : ''}.${focus ? ` Crew promise: <b>${esc(focus.label)}</b>.` : ''}</p>
           ${V.round === 4 && m.role.id === 'mgr' ? `<p class="small" style="color:var(--warn);margin:8px 0 0">You are on the satellite phone with the rescue authority for this whole level. Do not speak out loud to the crew: use the crew chat only.</p>` : ''}</div>` +
-        clues() +
         (sub ? `<div class="card"><h3>Orders submitted</h3><p class="small">Waiting for ${5 - V.submitted.length} more crew member(s). You can change your orders until the host resolves the level.</p><button class="ghost" id="unsub">Change my orders</button></div>`
         : `<form class="card grid" id="orders">
           <div><h3>What should the team do?</h3>${radio('vote', V.team, d.vote)}</div>
@@ -141,31 +157,35 @@ main{display:grid;gap:16px}
           <div><h3>${esc(m.decision.q)}</h3>${radio('choice', m.decision.opts, d.choice)}</div>
           ${m.needsFit ? `<div><h3>Fitness for duty</h3><p class="small mute" style="margin-top:-4px">Your health is ${m.hp}. Relief crew slots left: ${m.reliefLeft}.</p>${radio('fit', m.fitOpts.filter(f => !(f.id === 'stay' && m.hp < 20)), d.fit)}</div>` : ''}
           <div><h3>Captain's log: how sure are you?</h3><p class="small mute" style="margin-top:-4px">1 = guessing, 5 = certain. Private.</p><div class="conf">${[1, 2, 3, 4, 5].map(n => `<label><input type="radio" name="conf" value="${n}" ${+d.conf === n ? 'checked' : ''}>${n}</label>`).join('')}</div></div>
-          <button>Submit my orders</button></form>`) + secret() + boardCard();
-      $('main').innerHTML = html; sceneTo($('sc'), String(V.round), ''); return bind();
+          <button>Transmit my orders</button></form>`);
+      put(html, header() + clues() + secret(), boardCard());
+      sceneTo($('sc'), String(V.round), ''); return bind();
     }
     if (ph === 'outcome') {
       const o = V.outcome, last = o.round === 5;
-      html = cap(`<div class="kicker">Level ${o.round} · outcome</div><h2>${esc(o.team)}</h2>`) + header() +
-        `<div class="card feed ${fresh ? 'anim' : ''}"><h3>Ship's log</h3>${o.pub.map((l, i) => `<p style="animation-delay:${i * .3}s">${esc(l)}</p>`).join('')}</div>` +
+      cap(`<div class="kicker">Level ${o.round} · outcome</div><h2>${esc(o.team)}</h2>`);
+      html = `<div class="card feed ${fresh ? 'anim' : ''}"><h3>Ship's log</h3>${o.pub.map((l, i) => `<p style="animation-delay:${i * .3}s">${esc(l)}</p>`).join('')}</div>` +
         (m.priv.length ? `<div class="card"><h3>What happened to you</h3>${m.priv.map(l => `<p class="small" style="margin:0 0 4px">${esc(l)}</p>`).join('')}</div>` : '') +
         (last ? `<p class="mute">Look at the host screen for the debrief.</p>` : `<div class="card"><h3>Crew radio check-in</h3><p class="small">One thing the crew should do better on the next leg:</p>
-          ${radio('retro', V.retroOpts, m.myRetro || retroPick)}<p style="margin-top:12px"><button id="retro" ${m.myRetro ? 'class="ghost"' : ''}>${m.myRetro ? 'Checked in. Change?' : 'Check in'}</button></p></div>`) + boardCard();
-      $('main').innerHTML = html; sceneTo($('sc'), last ? 'end' : String(o.round), last && V.score ? V.score.ending === 'home' : ''); return bind();
+          ${radio('retro', V.retroOpts, m.myRetro || retroPick)}<p style="margin-top:12px"><button id="retro" ${m.myRetro ? 'class="ghost"' : ''}>${m.myRetro ? 'Checked in. Change?' : 'Check in'}</button></p></div>`);
+      put(html, header() + clues() + secret(), boardCard());
+      sceneTo($('sc'), last ? 'end' : String(o.round), last && V.score ? V.score.ending === 'home' : ''); return bind();
     }
     if (ph === 'debrief') {
       const sc = V.score, E = ENDINGS[sc.ending];
-      html = cap(`<div class="kicker">Dawn, 23 November</div><h2>${esc(E.title)}</h2>`) + 
-        `<div class="card"><p>${esc(E.text)}</p><div class="row" style="gap:28px"><div><div class="small mute">Team score</div><div class="big" style="font-size:64px">${sc.total}</div></div><div><div class="small mute">Workers home</div><div class="big" style="font-size:64px;color:var(--acc2)">${V.status.rescued}/85</div></div></div>
+      cap(`<div class="kicker">Dawn, 23 November</div><h2>${esc(E.title)}</h2>`);
+      html = `<div class="card"><p>${esc(E.text)}</p><div class="row" style="gap:28px"><div><div class="small mute">Team score</div><div class="big" style="font-size:64px">${sc.total}</div></div><div><div class="small mute">Workers home</div><div class="big" style="font-size:64px;color:var(--acc2)">${V.status.rescued}/85</div></div></div>
         <p style="color:${sc.gate ? 'var(--ok)' : 'var(--bad)'};margin:0"><b>Safety gate ${sc.gate ? 'passed' : 'failed'}</b></p></div>` +
         `<div class="card secret"><h3>Your secret orders</h3><p>${esc(m.bonus.text)}</p><p style="margin:0;color:${m.bonus.won ? 'var(--warn)' : 'var(--mute)'}"><b>${m.bonus.won ? `You earned the ${m.bonus.pts} personal points.` : 'You did not earn them.'}</b> Was it worth what it cost the team?</p></div>` +
-        header() + `<p class="mute">The full leadership report is on the host screen.</p>`;
-      $('main').innerHTML = html; sceneTo($('sc'), 'end', sc.ending === 'home'); return bind();
+        `<p class="mute">The full leadership report is on the host screen.</p>`;
+      put(html, header() + clues(), boardCard());
+      sceneTo($('sc'), 'end', sc.ending === 'home'); return bind();
     }
   }
 
   function bind() {
     document.querySelectorAll('[data-share]').forEach(b => b.onclick = () => act('share', { clue: b.dataset.share }));
+    document.querySelectorAll('[data-open]').forEach(b => b.onclick = () => { opened.add(b.dataset.open); NS.store('nse-open-' + code, [...opened]); if (window.SFX) SFX.blip(); lastSig = null; render(); });
     $('verify') && ($('verify').onclick = () => act('verify'));
     $('unsub') && ($('unsub').onclick = () => { act('unsubmit'); });
     const f = $('orders');
@@ -176,7 +196,10 @@ main{display:grid;gap:16px}
         const g = n => (f.querySelector(`input[name=${n}]:checked`) || {}).value;
         const sub = { vote: g('vote'), choice: g('choice'), conf: +g('conf'), fit: g('fit'), final: g('final') };
         if (!sub.vote || !sub.choice || !sub.conf || (V.mine.isCaptain && !sub.final) || (V.mine.needsFit && !sub.fit)) return NS.toast('Answer every question first');
-        try { await act('submit', { sub }); } catch (err) { /* toast shown */ }
+        const tx = document.createElement('div'); tx.className = 'tx'; tx.innerHTML = '<div><div class="waves"><i></i><i></i><i></i></div><p>Transmitting orders…</p></div>';
+        document.body.appendChild(tx); if (window.SFX) SFX.transmit();
+        try { await act('submit', { sub }); await new Promise(r => setTimeout(r, 1100)); } catch (err) { /* toast shown */ }
+        tx.remove();
       };
     }
     document.querySelectorAll('input[name=retro]').forEach(i => i.onchange = () => { retroPick = i.value; });
