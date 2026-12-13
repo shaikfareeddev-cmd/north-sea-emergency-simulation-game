@@ -6,6 +6,18 @@ Built for Agile project management and leadership training: the game measures ho
 
 ![Host screen, Level 2](docs/screens/host-level2.png)
 
+## Try it alone in 2 minutes
+
+1. Install [Node.js](https://nodejs.org) (version 18 or newer).
+2. Download this repository (green **Code** button > **Download ZIP**) and unzip it, or `git clone` it.
+3. Open a terminal in the folder and run:
+   ```bash
+   npm start
+   ```
+4. Open <http://localhost:3000>, choose **Play solo**, pick a role and start.
+
+In solo mode four bot crew take the other roles. They chat, post some clues to the team board and keep others to themselves, vote, and captain their own levels. The game moves on automatically once everyone has submitted. Use **Open the big screen** to watch the cinematic host view in a second tab, and **Open the full debrief** at the end for the leadership report.
+
 ## How a session runs (45 to 60 minutes)
 
 1. **Host** opens the site, clicks **Create a room** and puts the host screen on a projector or shared laptop. It shows a 5-letter room code.
@@ -93,6 +105,7 @@ Notes: free Render services sleep after 15 minutes idle and take about a minute 
 ## How it is built
 
 - `src/engine.js`: deterministic rule engine. Pure functions over a JSON game state: rounds, health, carry-forward resources, scoring, captain rotation, retros, rumour and secret orders. Optional seed for repeatable scenarios.
+- `src/bots.js`: bot crew for solo play: canned crew radio lines per level, probabilistic clue sharing, imperfect but sensible orders, and a bot captain that waits for your vote.
 - `server.js`: zero-dependency Node HTTP server. Many concurrent rooms, Server-Sent Events for live updates, per-role views so private information never reaches other players, JSON and CSV export.
 - `public/`: plain HTML, CSS and JavaScript, no frameworks.
   - `scenes.js`: hand-built animated SVG scenes for every level with layered sea, foam, spray, rain, lightning, a slow camera pan and crew who walk, carry and wave.

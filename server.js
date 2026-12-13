@@ -6,6 +6,7 @@ const fs = require('fs');
 const path = require('path');
 const crypto = require('crypto');
 const E = require('./src/engine');
+const Bots = require('./src/bots');
 
 const PORT = process.env.PORT || 3000;
 const PUB = path.join(__dirname, 'public');
@@ -24,7 +25,7 @@ function newCode() {
 function createRoom(seed, minutes) {
   const code = newCode();
   const m = Math.max(0, Math.min(30, Number.isFinite(+minutes) ? +minutes : 5));
-  const room = { code, hostKey: id(), g: E.newGame(seed), players: {}, clients: new Set(), touched: Date.now(), timerEnd: null, minutes: m, created: new Date().toISOString(), events: [] };
+  const room = { code, hostKey: id(), g: E.newGame(seed), players: {}, clients: new Set(), touched: Date.now(), timerEnd: null, minutes: m, created: new Date().toISOString(), events: [], botTimers: new Set(), _r: crypto.randomInt(233280) };
   rooms.set(code, room);
   return room;
 }
@@ -38,11 +39,11 @@ function who(room, key) {
 
 function playersPublic(room) {
   const online = new Set([...room.clients].filter(c => c.role).map(c => c.role));
-  return Object.fromEntries(E.RIDS.map(r => [r, room.players[r] ? { name: room.players[r].name, online: online.has(r) } : null]));
+  return Object.fromEntries(E.RIDS.map(r => [r, room.players[r] ? { name: room.players[r].name, online: online.has(r) || !!room.players[r].bot, bot: !!room.players[r].bot } : null]));
 }
 
 function viewFor(room, c) {
-  const base = { code: room.code, players: playersPublic(room), timerEnd: room.timerEnd, minutes: room.minutes, now: Date.now(), roles: E.ROLES };
+  const base = { code: room.code, solo: !!room.solo, players: playersPublic(room), timerEnd: room.timerEnd, minutes: room.minutes, now: Date.now(), roles: E.ROLES };
   if (c.host) return { ...base, host: true, ...E.hostView(room.g), canResolve: E.canResolve(room.g, false) };
   if (c.role) return { ...base, me: c.role, ...E.publicView(room.g), mine: E.roleView(room.g, c.role) };
   return { ...base, ...E.publicView(room.g), lobbyOnly: true };
@@ -88,9 +89,51 @@ function toCSV(room) {
   return rows.map(r => r.map(v => /[",\n]/.test(String(v)) ? `"${String(v).replace(/"/g, '""')}"` : v).join(',')).join('\n');
 }
 
+function apply(room, c, t, b) {
+  const g = room.g; let err = null;
+  const before = g.phase + g.round;
+  if (c.host) {
+    const now = Date.now();
+    const box = () => { room.timerEnd = room.minutes ? now + room.minutes * 60000 : null; };
+    if (t === 'start') { err = E.start(g, now); if (!err) box(); }
+    else if (t === 'resolve') { if (!E.canResolve(g, !!b.force)) err = 'Waiting for submissions'; else { E.resolve(g, { now, timerEnd: room.timerEnd }); room.timerEnd = null; } }
+    else if (t === 'next') { err = E.next(g, now); if (!err && g.phase === 'decide') box(); }
+    else if (t === 'timer') { const s = Math.max(0, Math.min(1800, +b.seconds || 0)); room.timerEnd = s ? Math.max(Date.now(), room.timerEnd || 0) + s * 1000 : null; }
+    else if (t === 'say') err = E.say(g, 'host', b.text, now);
+    else if (t === 'free') { if (E.RIDS.includes(b.role) && !room.solo) delete room.players[b.role]; }
+    else err = 'Unknown action';
+  } else {
+    if (t === 'submit') err = E.submit(g, c.role, b.sub || {}, Date.now());
+    else if (t === 'verify') err = E.verify(g, c.role);
+    else if (t === 'say') err = E.say(g, c.role, b.text, Date.now());
+    else if (t === 'retro') err = E.retro(g, c.role, String(b.pick || ''));
+    else if (t === 'unsubmit') err = E.unsubmit(g, c.role);
+    else if (t === 'share') { if (!E.share(g, c.role, String(b.clue))) err = 'Could not share that clue now'; }
+    else err = 'Unknown action';
+  }
+  if (err) return err;
+  room.events.push({ at: new Date().toISOString(), by: c.host ? 'host' : c.role, type: t, round: g.round });
+  broadcast(room);
+  if (room.solo) {
+    if (g.phase + g.round !== before) Bots.schedule(room, botAct(room));
+    if (t === 'submit') Bots.afterSubmit(room, botAct(room));
+  }
+  return null;
+}
+const botAct = room => (role, t, b) => apply(room, role ? { role } : { host: true }, t, b || {});
+
 async function api(req, res, parts, q) {
+  // POST /api/solo: one human plus four bot crew
+  if (parts[0] === 'solo' && req.method === 'POST') {
+    const b = await body(req);
+    const role = E.RIDS.includes(b.role) ? b.role : 'mgr';
+    const room = createRoom(b.seed, b.minutes ?? 8);
+    room.solo = true; room.human = role;
+    for (const r of E.RIDS) room.players[r] = { name: r === role ? (clean(b.name) || 'You') : Bots.NAMES[r], key: id(), bot: r !== role };
+    return json(res, 200, { code: room.code, key: room.players[role].key, role, hostKey: room.hostKey });
+  }
   // POST /api/rooms
-  if (parts.length === 1 && req.method === 'POST') {
+  if (parts.length === 1 && parts[0] === 'rooms' && req.method === 'POST') {
     const b = await body(req);
     const room = createRoom(b.seed, b.minutes);
     return json(res, 200, { code: room.code, hostKey: room.hostKey });
@@ -135,32 +178,12 @@ async function api(req, res, parts, q) {
   }
   if (action === 'act' && req.method === 'POST') {
     const b = await body(req);
-    const c = who(room, b.key);
+    let c = who(room, b.key);
     if (!c) return json(res, 403, { error: 'Unknown key' });
-    const g = room.g; let err = null;
-    const t = String(b.type || '');
-    if (c.host) {
-      const now = Date.now();
-      const box = () => { room.timerEnd = room.minutes ? now + room.minutes * 60000 : null; };
-      if (t === 'start') { err = E.start(g, now); if (!err) box(); }
-      else if (t === 'resolve') { if (!E.canResolve(g, !!b.force)) err = 'Waiting for submissions'; else { E.resolve(g, { now, timerEnd: room.timerEnd }); room.timerEnd = null; } }
-      else if (t === 'next') { err = E.next(g, now); if (!err && g.phase === 'decide') box(); }
-      else if (t === 'timer') { const s = Math.max(0, Math.min(1800, +b.seconds || 0)); room.timerEnd = s ? Math.max(Date.now(), room.timerEnd || 0) + s * 1000 : null; }
-      else if (t === 'say') err = E.say(g, 'host', b.text, now);
-      else if (t === 'free') { if (E.RIDS.includes(b.role)) delete room.players[b.role]; }
-      else err = 'Unknown action';
-    } else {
-      if (t === 'submit') err = E.submit(g, c.role, b.sub || {}, Date.now());
-      else if (t === 'verify') err = E.verify(g, c.role);
-      else if (t === 'say') err = E.say(g, c.role, b.text, Date.now());
-      else if (t === 'retro') err = E.retro(g, c.role, String(b.pick || ''));
-      else if (t === 'unsubmit') err = E.unsubmit(g, c.role);
-      else if (t === 'share') { if (!E.share(g, c.role, String(b.clue))) err = 'Could not share that clue now'; }
-      else err = 'Unknown action';
-    }
+    // in solo play the human player also runs the game
+    if (room.solo && c.role === room.human && ['start', 'next', 'timer'].includes(String(b.type))) c = { host: true };
+    const err = apply(room, c, String(b.type || ''), b);
     if (err) return json(res, 400, { error: err });
-    room.events.push({ at: new Date().toISOString(), by: c.host ? 'host' : c.role, type: t, round: g.round });
-    broadcast(room);
     return json(res, 200, { ok: true });
   }
   return json(res, 404, { error: 'Not found' });
@@ -171,7 +194,8 @@ const server = http.createServer(async (req, res) => {
   const parts = u.pathname.split('/').filter(Boolean);
   try {
     if (u.pathname === '/healthz') return json(res, 200, { ok: true, rooms: rooms.size });
-    if (parts[0] === 'api') return await api(req, res, parts.slice(1), u.searchParams);
+    if (parts[0] === 'api' && parts[1] === 'solo') return await api(req, res, ['solo'], u.searchParams);
+    if (parts[0] === 'api' && parts[1] === 'rooms') return await api(req, res, parts.slice(1), u.searchParams);
     if (req.method !== 'GET') return json(res, 405, { error: 'Method not allowed' });
     serveStatic(req, res, u.pathname);
   } catch (e) {
@@ -181,7 +205,7 @@ const server = http.createServer(async (req, res) => {
 
 setInterval(() => {
   const now = Date.now();
-  for (const [code, r] of rooms) if (now - r.touched > ROOM_TTL_MS && r.clients.size === 0) rooms.delete(code);
+  for (const [code, r] of rooms) if (now - r.touched > ROOM_TTL_MS && r.clients.size === 0) { Bots.clear(r); rooms.delete(code); }
 }, 10 * 60 * 1000).unref();
 
 if (require.main === module) server.listen(PORT, () => console.log(`North Sea Emergency running on http://localhost:${PORT}`));
