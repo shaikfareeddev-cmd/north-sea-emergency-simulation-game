@@ -7,14 +7,35 @@
     for (let x = 0; x < w; x += len) d += ` q${len / 4} ${-amp} ${len / 2} 0 t${len / 2} 0`;
     return d + ` V${H} H0 Z`;
   }
+  function waveTop(y, amp, len, w = W * 2) {
+    let d = `M0 ${y}`;
+    for (let x = 0; x < w; x += len) d += ` q${len / 4} ${-amp} ${len / 2} 0 t${len / 2} 0`;
+    return d;
+  }
   function sea(y, cols, opts = {}) {
     const amp = opts.amp || 10, len = opts.len || 120;
+    const foam = opts.foam ?? (amp > 12 ? .45 : .22);
     return cols.map((c, i) => {
       const yy = y + i * (opts.gap || 26);
       const dur = (opts.speed || 9) - i * 1.6;
       const a = amp + i * (opts.ampStep ?? 4);
-      return `<g class="wave" style="animation-duration:${Math.max(2.5, dur)}s;${i % 2 ? 'animation-direction:reverse' : ''}"><path d="${wavePath(yy, a, len + i * 30)}" fill="${c}"/></g>`;
-    }).join('');
+      const L = len + i * 30;
+      return `<g class="wave" style="animation-duration:${Math.max(2.5, dur)}s;${i % 2 ? 'animation-direction:reverse' : ''}"><path d="${wavePath(yy, a, L)}" fill="${c}"/>
+        <path d="${waveTop(yy, a, L)}" fill="none" stroke="#e8f6f8" stroke-opacity="${foam * (1 - i * .15)}" stroke-width="${2 + i}" stroke-dasharray="${L * .18} ${L * .32}" stroke-linecap="round"/></g>`;
+    }).join('') + (opts.spray ? spray(y, opts.spray) : '');
+  }
+  function spray(y, n) {
+    let s = '', r = 17; const rnd = () => (r = (r * 9301 + 49297) % 233280) / 233280;
+    for (let i = 0; i < n; i++) { const x = rnd() * W, yy = y - 10 + rnd() * 30; s += `<circle class="spr" cx="${x}" cy="${yy}" r="${1.5 + rnd() * 3}" fill="#e8f6f8" style="animation-delay:${(rnd() * 3).toFixed(2)}s"/>`; }
+    return `<g opacity=".8">${s}</g>`;
+  }
+  function moon(x, y, r = 34) {
+    return `<circle cx="${x}" cy="${y}" r="${r * 3}" fill="#dfe9f0" opacity=".06"/><circle cx="${x}" cy="${y}" r="${r * 1.7}" fill="#dfe9f0" opacity=".08"/><circle cx="${x}" cy="${y}" r="${r}" fill="#e9eef2"/><circle cx="${x - r * .3}" cy="${y - r * .2}" r="${r * .22}" fill="#cfd8de"/><circle cx="${x + r * .35}" cy="${y + r * .3}" r="${r * .14}" fill="#cfd8de"/>`;
+  }
+  function horizon(y, lights = 4) {
+    let s = `<rect x="0" y="${y - 2}" width="${W}" height="4" fill="#0e2a35" opacity=".6"/>`;
+    for (let i = 0; i < lights; i++) s += `<circle class="blink" cx="${120 + i * 270}" cy="${y - 4}" r="2" fill="#ffd98a" style="animation-delay:${i * .4}s"/>`;
+    return s;
   }
   function sky(id, a, b, c) {
     return `<defs><linearGradient id="${id}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${a}"/><stop offset=".65" stop-color="${b}"/><stop offset="1" stop-color="${c || b}"/></linearGradient>
@@ -83,6 +104,14 @@
       <rect x="-120" y="-84" width="26" height="26" rx="2" fill="#e2461f"/>
       <rect x="-120" y="-84" width="26" height="6" fill="#1b1b1b"/>
       <path d="M-200 -18 H-150 V-26 H-200 Z" fill="#d9d4c9"/>
+      <path d="M-180 -18 V-30 H-150 M-30 -18 V-30 H170 V-18" stroke="#d9d4c9" stroke-width="2" fill="none"/>
+      <path d="M-30 -24 H170" stroke="#d9d4c9" stroke-width="1.5"/>
+      <path d="M-178 -18 L-168 -70 L-158 -18" stroke="#e9a23b" stroke-width="5" fill="none"/><path d="M-168 -70 L-150 -60" stroke="#e9a23b" stroke-width="4"/>
+      <path d="M-150 -60 V-40" stroke="#cfd6d8" stroke-width="1.5"/>
+      <path d="M30 -30 q24 -10 48 0 v8 h-48z" fill="#ff7a1a"/><path d="M30 -30 q24 -6 48 0" stroke="#fff" stroke-width="1.5" fill="none"/>
+      <circle cx="104" cy="-28" r="6" fill="none" stroke="#ff5a1f" stroke-width="3.5"/><circle cx="124" cy="-28" r="6" fill="none" stroke="#ff5a1f" stroke-width="3.5"/>
+      <path d="M8 -150 l22 6 l-22 6z" fill="#e2461f"/>
+      <path d="M-160 4 l-60 10 l60 8" fill="#e8f6f8" opacity=".35"/>
       <text x="-110" y="0" font-family="Barlow Condensed, Arial Narrow, sans-serif" font-weight="700" font-size="17" fill="#f4f1ea" letter-spacing="1">SKUA RESPONDER</text>
       <g fill="#ffd98a">${[-140, -118, -96, -74, -52, -30, -8].map(px => `<rect x="${px}" y="-44" width="12" height="9" rx="2"/>`).join('')}</g>
       ${opts.crew ? crew(opts.crew) : ''}
@@ -101,6 +130,9 @@
       <g fill="#ffd98a" opacity=".85">${[-122, -104, -86, -68, -50].map(px => `<rect x="${px}" y="-238" width="10" height="8"/>`).join('')}</g>
       <path d="M40 -200 L60 -330 L80 -200 Z M48 -250 H72 M44 -225 H76" stroke="#26353b" stroke-width="5" fill="none"/>
       <path d="M100 -200 L210 -280" stroke="#26353b" stroke-width="6"/>
+      <path d="M-150 -250 h-60 l-10 -6 h80z" fill="#3a4d55"/><text x="-185" y="-252" font-family="Barlow Condensed, Arial" font-weight="700" font-size="11" fill="#f2c200">H</text>
+      <path d="M-180 -250 v20 M-160 -250 v20" stroke="#26353b" stroke-width="3"/>
+      <g fill="#ffd98a">${[-130, -90, -50, 20, 60, 100].map(px => `<circle class="blink" cx="${px}" cy="-152" r="2.2" style="animation-delay:${(px + 200) % 7 / 5}s"/>`).join('')}</g>
       <circle cx="-110" cy="-262" r="0"/>
       ${opts.people ? crew([[-120, -200, 1.1, { act: 'wave' }], [-100, -200, 1.1, { act: 'wave', delay: .4, jacket: '#ffcf2a' }], [-80, -200, 1.1, { act: 'stand', jacket: '#ff7a1a' }], [-60, -200, 1.1, { act: 'wave', delay: .2 }], [110, -200, 1.1, { act: 'wave', delay: .6, jacket: '#ffcf2a' }]]) : ''}
       <rect x="-128" y="-268" width="60" height="16" fill="#26353b"/>
@@ -168,56 +200,57 @@
 
   const SCENES = {
     title() {
-      return sky('s', '#0a1820', '#173341', '#2a4a57') + stars(50) + clouds(120, '#24414e', .8, 90) +
+      return sky('s', '#0f1a2e', '#1C2B48', '#2a3f63') + stars(50) + moon(220, 110) + clouds(120, '#24414e', .8, 90) + horizon(445, 3) +
         rig(930, 450, 1.05, true, 's', { people: true }) + ship(330, 470, .9, { beam: 's', crew: [[150, -18, 1, { act: 'brace' }]] }) + heli(640, 170, .7, 'fly') +
-        sea(440, ['#1e4250', '#173846', '#112c38', '#0b212b']) + rain(60);
+        sea(440, ['#2f5d78', '#26476a', '#112c38', '#0b212b'], { spray: 20 }) + rain(60);
     },
     1() {
-      return sky('s', '#101d28', '#2a3f4c', '#4a5f66') + stars(30) + clouds(110, '#2c4250', .7, 120) +
+      return sky('s', '#101d28', '#2a3f4c', '#4a5f66') + stars(30) + moon(980, 90, 26) + clouds(110, '#2c4250', .7, 120) +
+        `<path d="M0 330 l60 -40 l50 30 l70 -60 l90 70 l80 -30 l60 30 V380 H0z" fill="#1b2e36"/>` + `<g fill="#ffd98a" opacity=".7">${[40, 90, 150, 210, 280].map(x => `<rect x="${x}" y="335" width="6" height="5"/>`).join('')}</g>` +
         `<circle class="glow" cx="1100" cy="250" r="160" fill="url(#s-glow)" opacity=".5"/>` +
         harbour() + ship(470, 420, 1, { cls: 'idle', crew: [[-170, -18, 1, { act: 'carry', d: 120, dur: 7 }], [140, -18, 1, { act: 'wave' }]] }) +
         crew([[640, 380, 1.2, { act: 'carry', d: 420, dur: 14 }], [820, 380, 1.2, { act: 'walk', d: -380, dur: 16, jacket: '#ffcf2a' }], [700, 380, 1.2, { act: 'walk', d: 300, dur: 11, delay: -4 }], [1000, 380, 1.2, { act: 'stand', jacket: '#ffcf2a' }]]) +
-        sea(420, ['#1f4554', '#183a48', '#112f3b'], { amp: 5, ampStep: 2, speed: 14 });
+        sea(420, ['#3a6f8a', '#2a5270', '#112f3b'], { amp: 5, ampStep: 2, speed: 14 });
     },
     2() {
-      return sky('s', '#06121a', '#1a2c36', '#2c3f48') + clouds(80, '#16252d', 1, 30) + clouds(150, '#1d313b', .9, 22) + lightning() +
+      return sky('s', '#06121a', '#1C2B48', '#2c3f48') + clouds(80, '#16252d', 1, 30) + clouds(150, '#1d313b', .9, 22) + lightning() +
         `<g class="pitch">${ship(560, 360, 1, { cls: 'toss', beam: 's', crew: [[150, -18, 1, { act: 'brace' }], [-170, -18, 1, { act: 'brace', jacket: '#ffcf2a' }]] })}</g>` +
-        sea(330, ['#23505f', '#1b4352', '#143642', '#0e2a34', '#0a2029'], { amp: 26, len: 220, ampStep: 8, speed: 7, gap: 46 }) + rain(110, -40, 7);
+        sea(330, ['#447F98', '#30597a', '#143642', '#0e2a34', '#0a2029'], { amp: 26, len: 220, ampStep: 8, speed: 7, gap: 46, spray: 60 }) + rain(110, -40, 7) + rain(60, -50, 13);
     },
     3() {
       return sky('s', '#1b2b3a', '#4b5f6b', '#8a8f86') + clouds(90, '#5a6b74', .55, 140) +
         island(600, 420, 1.1, 's') + ship(420, 455, .75, { cls: 'idle', crew: [[150, -18, 1, { act: 'stand' }]] }) +
         crew([[560, 357, 1.1, { act: 'walk', d: 160, dur: 9, jacket: '#e9eef0', helmet: '#c8371e' }], [700, 357, 1.1, { act: 'carry', d: -150, dur: 10 }], [640, 357, 1.1, { act: 'stand', jacket: '#ffcf2a' }]]) +
         `<g class="sparks">${[0, 1, 2, 3, 4].map(i => `<circle cx="${450 + i * 8}" cy="${405 - i * 3}" r="2.5" fill="#ffd98a" style="animation-delay:${i * .18}s"/>`).join('')}</g>` +
-        sea(450, ['#2b5563', '#224957', '#1a3d49'], { amp: 6, ampStep: 2, speed: 13 });
+        sea(450, ['#447F98', '#3a6f8a', '#2f5d78'], { amp: 6, ampStep: 2, speed: 13 });
     },
     4() {
-      return sky('s', '#0b1820', '#24394a', '#3b5260') + clouds(100, '#20343f', .9, 45) +
+      return sky('s', '#0b1820', '#1C2B48', '#3b5260') + clouds(100, '#20343f', .9, 45) +
         fishingBoat(860, 420, 1.1) + ship(330, 430, .85, { beam: 's', crew: [[150, -18, 1, { act: 'wave' }], [120, -18, 1, { act: 'brace', jacket: '#ffcf2a' }]] }) +
         `<g class="rib"><path d="M560 440 h70 l12 -12 h-92 z" fill="#ff5a1f"/>${crew([[585, 430, .9, { act: 'brace' }], [610, 430, .9, { act: 'stand', jacket: '#ffcf2a' }]])}</g>` +
-        sea(400, ['#244e5d', '#1c4351', '#153743', '#0f2b35'], { amp: 16, len: 180, ampStep: 6, speed: 8, gap: 38 }) + rain(80, -30, 5);
+        sea(400, ['#3d7590', '#2f5d78', '#153743', '#0f2b35'], { amp: 16, len: 180, ampStep: 6, speed: 8, gap: 38, spray: 30 }) + rain(80, -30, 5);
     },
     5() {
-      return sky('s', '#0a1620', '#2a3640', '#c9734a') + clouds(120, '#1c2a33', .9, 50) +
+      return sky('s', '#0a1620', '#1C2B48', '#c9734a') + clouds(120, '#1c2a33', .9, 50) +
         rig(980, 440, .95, true, 's', { people: true }) + island(130, 470, .6, 's') +
         crew([[60, 420, .8, { act: 'walk', d: 90, dur: 6 }], [90, 420, .8, { act: 'carry', d: 80, dur: 7, delay: -2, jacket: '#e9eef0', helmet: '#c8371e' }]]) +
         heli(620, 200, .9, 'shuttle') +
-        sea(430, ['#23495a', '#1a3d4b', '#12313d', '#0c2630'], { amp: 12, len: 160, ampStep: 5, speed: 9, gap: 34 }) + rain(60, -24, 9);
+        sea(430, ['#3a6f8a', '#2a5270', '#12313d', '#0c2630'], { amp: 12, len: 160, ampStep: 5, speed: 9, gap: 34, spray: 20 }) + rain(60, -24, 9);
     },
     end(good) {
       return good
-        ? sky('s', '#2a4a68', '#e9a87a', '#ffd9a8') + `<circle cx="900" cy="420" r="70" fill="#ffe2b0"/>` + clouds(140, '#f0c9a8', .6, 160) +
+        ? sky('s', '#447F98', '#e9a87a', '#ffd9a8') + `<circle cx="900" cy="420" r="70" fill="#ffe2b0"/>` + clouds(140, '#f0c9a8', .6, 160) +
           island(250, 470, .8, 's') + ship(700, 470, .9, { cls: 'idle', night: false, crew: [[150, -18, 1, { act: 'wave' }], [-170, -18, 1, { act: 'wave', delay: .3, jacket: '#ffcf2a' }]] }) + heli(980, 230, .6, 'hover') +
           crew([[160, 395, 1, { act: 'wave' }], [185, 395, 1, { act: 'wave', delay: .3, jacket: '#ffcf2a' }], [210, 395, 1, { act: 'wave', delay: .5 }], [235, 395, 1, { act: 'stand', jacket: '#e9eef0', helmet: '#c8371e' }], [260, 395, 1, { act: 'wave', delay: .2, jacket: '#ffcf2a', helmet: '#ffcf2a' }], [285, 395, 1, { act: 'wave', delay: .7 }]]) +
-          sea(450, ['#5c8aa0', '#4a7a91', '#3b6a80'], { amp: 4, ampStep: 2, speed: 16 })
+          sea(450, ['#629BB5', '#447F98', '#3a6f8a'], { amp: 4, ampStep: 2, speed: 16 })
         : sky('s', '#0b1820', '#26343d', '#45525a') + clouds(110, '#1e2b33', .95, 60) +
           rig(900, 450, 1, true, 's') + ship(380, 470, .8, { cls: 'idle' }) +
-          sea(450, ['#244a58', '#1b3e4b', '#13323e'], { amp: 10, ampStep: 4, speed: 10 }) + rain(90, -30, 4);
+          sea(450, ['#3a6f8a', '#2a5270', '#13323e'], { amp: 10, ampStep: 4, speed: 10 }) + rain(90, -30, 4);
     },
   };
 
   window.Scene = function (el, key, arg, lift = 90) {
     const f = SCENES[key] || SCENES.title;
-    el.innerHTML = `<svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="xMidYMid slice" role="img" aria-label="Illustrated scene"><rect width="${W}" height="${H}" fill="#0a1d26"/><g transform="translate(0 -${lift})">${f(arg)}</g></svg>`;
+    el.innerHTML = `<svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="xMidYMid slice" role="img" aria-label="Illustrated scene"><rect width="${W}" height="${H}" fill="#0f1a2e"/><g transform="translate(0 -${lift})"><g class="cam">${f(arg)}</g></g></svg>`;
   };
 })();

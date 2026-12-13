@@ -9,7 +9,7 @@ Built for Agile project management and leadership training: the game measures ho
 ## How a session runs (45 to 60 minutes)
 
 1. **Host** opens the site, clicks **Create a room** and puts the host screen on a projector or shared laptop. It shows a 5-letter room code.
-2. **Players** open the same site on their own phones, enter the code, type a name and pick a role. Each phone shows only that player's private information. Never show your screen to anyone.
+2. **Players** open the same site on their own laptops (phones work too), enter the code, type a name and pick a role. Each phone shows only that player's private information. Never show your screen to anyone.
 3. **Each level is a sprint:**
    - The host screen shows the animated scene, the story and the shared situation.
    - The discussion window opens (time-box set by the host, default 5 minutes). Players talk, post clues to the team board and use the crew chat.
@@ -94,10 +94,19 @@ Notes: free Render services sleep after 15 minutes idle and take about a minute 
 
 - `src/engine.js`: deterministic rule engine. Pure functions over a JSON game state: rounds, health, carry-forward resources, scoring, captain rotation, retros, rumour and secret orders. Optional seed for repeatable scenarios.
 - `server.js`: zero-dependency Node HTTP server. Many concurrent rooms, Server-Sent Events for live updates, per-role views so private information never reaches other players, JSON and CSV export.
-- `public/`: plain HTML, CSS and JavaScript. Hand-built animated SVG scenes with moving crew, host screen, phone screen, crew chat and debrief charts.
+- `public/`: plain HTML, CSS and JavaScript, no frameworks.
+  - `scenes.js`: hand-built animated SVG scenes for every level with layered sea, foam, spray, rain, lightning, a slow camera pan and crew who walk, carry and wave.
+  - `portraits.js`: illustrated portraits for the five roles; bandages, pallor and tired eyes appear as health drops.
+  - `audio.js`: procedural Web Audio storm ambience that rises and falls with each level, radio blips for chat, alarm and arrival chimes. No audio files.
+  - `host.html`: full-screen cinematic host view with level title cards, typewriter story, HUD (mission clock dial, level track, resource gauges, crew portraits).
+  - `play.html`: laptop-first three-column player view (crew badge and sealed dispatches, the decision, team board and crew chat), stacking on phones.
 - `test/engine.test.js`: prepared team rescues everyone, rushed team fails the safety gate, determinism, no clue leaks, captain rotation, retro tracking.
 
-| Player phone | Debrief |
+| Level title card | Player on a laptop |
+|---|---|
+| ![Level intro](docs/screens/level-intro.png) | ![Player laptop](docs/screens/player-laptop.png) |
+
+| Player on a phone | Debrief |
 |---|---|
 | ![Player orders](docs/screens/player-orders.png) | ![Debrief](docs/screens/debrief.png) |
 
