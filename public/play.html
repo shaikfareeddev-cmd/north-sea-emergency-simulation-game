@@ -137,7 +137,7 @@
     const put = (c, l, r) => { $('main').innerHTML = c; $('L').innerHTML = l; $('Rb').innerHTML = r; };
     if (ph === 'lobby') {
       cap(`<div class="kicker">${esc(STORY[0].kicker)}</div><h2>${esc(STORY[0].title)}</h2>`);
-      put(`<div class="card"><h3>Your role</h3><p>${esc(m.role.duty)}</p><p class="small"><b>Goal:</b> ${esc(m.role.goal)}</p><p class="small mute" style="margin:0">${esc(STORY[0].text)}</p></div><p class="mute small">Waiting for the host to cast off. Open your sealed dispatches and say hello in the crew chat.</p>`,
+      put(`<div class="card"><h3>Your role</h3><p>${esc(m.role.duty)}</p><p class="small"><b>Goal:</b> ${esc(m.role.goal)}</p><p class="small mute" style="margin:0">${esc(STORY[0].text)}</p></div>${V.solo ? `<div class="card"><h3>Solo mission</h3><p class="small">Four bot crew have taken the other roles. They will talk in the crew chat, post some clues to the team board and keep others to themselves, just like real people. Ask them questions in the chat; read the board carefully.</p><div class="row"><button id="cast">Cast off: start Level 1</button><a class="btn ghost" href="/host#${esc(code)}" target="_blank" rel="noopener">Open the big screen in a new tab</a></div></div>` : `<p class="mute small">Waiting for the host to cast off. Open your sealed dispatches and say hello in the crew chat.</p>`}`,
         header() + secret() + clues(), boardCard());
       sceneTo($('sc'), 'title', ''); return bind();
     }
@@ -166,7 +166,8 @@
       cap(`<div class="kicker">Level ${o.round} · outcome</div><h2>${esc(o.team)}</h2>`);
       html = `<div class="card feed ${fresh ? 'anim' : ''}"><h3>Ship's log</h3>${o.pub.map((l, i) => `<p style="animation-delay:${i * .3}s">${esc(l)}</p>`).join('')}</div>` +
         (m.priv.length ? `<div class="card"><h3>What happened to you</h3>${m.priv.map(l => `<p class="small" style="margin:0 0 4px">${esc(l)}</p>`).join('')}</div>` : '') +
-        (last ? `<p class="mute">Look at the host screen for the debrief.</p>` : `<div class="card"><h3>Crew radio check-in</h3><p class="small">One thing the crew should do better on the next leg:</p>
+        (V.solo ? `<div class="card"><button id="sail">${last ? 'Open the debrief' : `Sail on to Level ${o.round + 1}`}</button></div>` : '') +
+        (last ? (V.solo ? '' : `<p class="mute">Look at the host screen for the debrief.</p>`) : `<div class="card"><h3>Crew radio check-in</h3><p class="small">One thing the crew should do better on the next leg:</p>
           ${radio('retro', V.retroOpts, m.myRetro || retroPick)}<p style="margin-top:12px"><button id="retro" ${m.myRetro ? 'class="ghost"' : ''}>${m.myRetro ? 'Checked in. Change?' : 'Check in'}</button></p></div>`);
       put(html, header() + clues() + secret(), boardCard());
       sceneTo($('sc'), last ? 'end' : String(o.round), last && V.score ? V.score.ending === 'home' : ''); return bind();
@@ -177,7 +178,7 @@
       html = `<div class="card"><p>${esc(E.text)}</p><div class="row" style="gap:28px"><div><div class="small mute">Team score</div><div class="big" style="font-size:64px">${sc.total}</div></div><div><div class="small mute">Workers home</div><div class="big" style="font-size:64px;color:var(--acc2)">${V.status.rescued}/85</div></div></div>
         <p style="color:${sc.gate ? 'var(--ok)' : 'var(--bad)'};margin:0"><b>Safety gate ${sc.gate ? 'passed' : 'failed'}</b></p></div>` +
         `<div class="card secret"><h3>Your secret orders</h3><p>${esc(m.bonus.text)}</p><p style="margin:0;color:${m.bonus.won ? 'var(--warn)' : 'var(--mute)'}"><b>${m.bonus.won ? `You earned the ${m.bonus.pts} personal points.` : 'You did not earn them.'}</b> Was it worth what it cost the team?</p></div>` +
-        `<p class="mute">The full leadership report is on the host screen.</p>`;
+        (V.solo ? `<div class="card"><h3>Full leadership report</h3><p class="small">Charts, secret orders, when each clue was shared and the debrief questions.</p><a class="btn" href="/host#${esc(code)}" target="_blank" rel="noopener">Open the full debrief</a></div>` : `<p class="mute">The full leadership report is on the host screen.</p>`);
       put(html, header() + clues(), boardCard());
       sceneTo($('sc'), 'end', sc.ending === 'home'); return bind();
     }
@@ -187,6 +188,8 @@
     document.querySelectorAll('[data-share]').forEach(b => b.onclick = () => act('share', { clue: b.dataset.share }));
     document.querySelectorAll('[data-open]').forEach(b => b.onclick = () => { opened.add(b.dataset.open); NS.store('nse-open-' + code, [...opened]); if (window.SFX) SFX.blip(); lastSig = null; render(); });
     $('verify') && ($('verify').onclick = () => act('verify'));
+    $('cast') && ($('cast').onclick = () => act('start'));
+    $('sail') && ($('sail').onclick = () => act('next'));
     $('unsub') && ($('unsub').onclick = () => { act('unsubmit'); });
     const f = $('orders');
     if (f) {
