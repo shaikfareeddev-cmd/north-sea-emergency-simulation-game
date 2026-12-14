@@ -1,0 +1,68 @@
+{
+ "v": 5,
+ "createdOnFiles": {
+  "v": 1,
+  "at": "2026-12-14T00:55:18Z"
+ },
+ "lists": "css",
+ "format": {
+  "v": 1,
+  "shared": [
+   "project/deck.css"
+  ]
+ },
+ "title": "North Sea Emergency: keynote",
+ "cover": "cover",
+ "order": [
+  "cover",
+  "s85",
+  "crew",
+  "sprint",
+  "l1t",
+  "l1a",
+  "l1b",
+  "l2t",
+  "l2a",
+  "l2b",
+  "l3t",
+  "l3a",
+  "l3b",
+  "l4t",
+  "l4a",
+  "l4b",
+  "l5t",
+  "l5a",
+  "l5b",
+  "mind",
+  "endings",
+  "score",
+  "gate",
+  "debrief",
+  "close"
+ ],
+ "sections": {
+  "s1": {
+   "description": "The story, the crew and how each level runs as a sprint.",
+   "start": "cover"
+  },
+  "s2": {
+   "description": "Five levels: the real in-game questions and the skills they test.",
+   "start": "l1t"
+  },
+  "s3": {
+   "description": "Mind games, endings, scoring, the safety gate and the debrief.",
+   "start": "mind"
+  }
+ },
+ "faces": {
+  "inter-tight": {
+   "family": "Inter Tight",
+   "href": "https://fonts.googleapis.com/css2?family=Inter+Tight:wght@500;700;800&display=swap"
+  },
+  "inter": {
+   "family": "Inter",
+   "href": "https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap"
+  }
+ },
+ "designSystems": []
+}
