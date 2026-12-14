@@ -1,0 +1,422 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>North Sea Emergency: keynote</title>
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@500;700;800&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap">
+<style>:root{--bg:#0E1628;--navy:#1C2B48;--turq:#447F98;--slate:#629BB5;--ice:#D6EBF3;--plat:#E6E9ED;--white:#F4F7F9;--orange:#FF7A3D;--body:#AFC3D2;--green:#5FC9A0;--amber:#F2C14E;--red:#FF7B66;}
+section{padding:128px;background:var(--bg);color:var(--body);font-family:'Inter',Arial,sans-serif;font-size:32px;line-height:1.35;box-sizing:border-box;display:flex;flex-direction:column;}
+section.alt{background:var(--navy);}
+h1,h2,h3{font-family:'Inter Tight',Arial,sans-serif;font-weight:800;margin:0;line-height:1;color:var(--white);letter-spacing:-2px;}
+p{margin:0;}
+.eyebrow{font-family:'Inter Tight',Arial,sans-serif;font-size:28px;font-weight:700;letter-spacing:4px;text-transform:uppercase;color:var(--orange);margin-bottom:24px;}
+.or{color:var(--orange);}
+.ice{color:var(--ice);}
+.muted{color:#7F97AA;}
+
+/* motion */
+@keyframes wordIn{from{opacity:0;transform:translateY(70px);filter:blur(14px);}to{opacity:1;transform:translateY(0);filter:blur(0px);}}
+@keyframes fadeUp{from{opacity:0;transform:translateY(30px);}to{opacity:1;transform:translateY(0);}}
+@keyframes zoomIn{from{opacity:0;transform:scale(1.6);filter:blur(20px);}to{opacity:1;transform:scale(1);filter:blur(0px);}}
+@keyframes drift{from{opacity:0;transform:scale(1.18);}to{opacity:1;transform:scale(1);}}
+@keyframes popIn{from{opacity:0;transform:scale(0.85);}to{opacity:1;transform:scale(1);}}
+@keyframes grow{from{transform:translateX(-100%);}to{transform:translateX(0);}}
+.w{animation:wordIn 1000ms cubic-bezier(.16,.84,.24,1) both;animation-delay:calc(var(--i) * 160ms);}
+.up{animation:fadeUp 900ms cubic-bezier(.16,.84,.24,1) both;animation-delay:calc(var(--i) * 140ms + 300ms);}
+.zoom{animation:zoomIn 1200ms cubic-bezier(.16,.84,.24,1) both;}
+.drift{animation:drift 6000ms cubic-bezier(.2,.7,.2,1) both;}
+.pop{animation:popIn 700ms cubic-bezier(.2,.9,.3,1.2) both;animation-delay:calc(var(--i) * 90ms + 200ms);}
+.fragment{opacity:0;transform:translateY(40px);filter:blur(10px);transition:opacity 700ms ease, transform 700ms cubic-bezier(.16,.84,.24,1), filter 700ms ease;}
+.fragment.visible{opacity:1;transform:translateY(0);filter:blur(0px);}
+
+/* full-bleed art */
+.art{position:absolute;left:0;top:0;width:1920px;height:1080px;object-fit:cover;}
+.artR{position:absolute;left:760px;top:0;width:1160px;height:1080px;object-fit:cover;}
+.fadeL{position:absolute;left:0;top:0;width:1920px;height:1080px;background:linear-gradient(90deg,#0E1628 0%,#0E1628 38%,rgba(14,22,40,0.55) 62%,rgba(14,22,40,0.1) 100%);}
+.fadeB{position:absolute;left:0;top:0;width:1920px;height:1080px;background:linear-gradient(0deg,#0E1628 0%,rgba(14,22,40,0.85) 40%,rgba(14,22,40,0.15) 100%);}
+
+/* cover */
+.cover .stack{position:absolute;left:128px;top:250px;width:1300px;}
+.cover .t{font-size:200px;line-height:0.95;letter-spacing:-6px;}
+.cover .tag{font-size:40px;color:var(--ice);margin-top:40px;width:900px;line-height:1.3;}
+.cover .meta{font-size:26px;color:#7F97AA;margin-top:36px;}
+
+/* statement */
+.huge{font-size:420px;line-height:0.85;letter-spacing:-16px;color:var(--orange);}
+.big{font-size:120px;line-height:1;letter-spacing:-4px;}
+.mid{font-size:72px;line-height:1.05;letter-spacing:-2px;}
+.lede{font-size:40px;line-height:1.3;color:var(--ice);}
+.s85 .stack{position:absolute;left:128px;top:150px;width:1100px;}
+
+/* crew */
+.crewrow{display:grid;grid-template-columns:repeat(5,1fr);gap:24px;margin-top:auto;}
+.member{border-top:4px solid var(--turq);padding-top:24px;}
+.member .rn{font-family:'Inter Tight',Arial,sans-serif;font-size:44px;font-weight:800;color:var(--white);letter-spacing:-1px;line-height:1.05;}
+.member .cap{font-size:26px;color:var(--slate);margin-top:10px;}
+.member .sec{font-size:27px;color:#FFD3BD;margin-top:20px;border-left:4px solid var(--orange);padding-left:14px;}
+
+/* sprint */
+.loopwrap{position:relative;width:1664px;height:420px;margin-top:auto;}
+.loopwrap svg{position:absolute;left:0;top:0;width:1664px;height:200px;}
+.node{position:absolute;top:30px;width:240px;text-align:center;}
+.node .dot{width:120px;height:120px;border-radius:60px;background:#16233F;border:4px solid var(--turq);margin:0 auto;display:flex;align-items:center;justify-content:center;font-family:'Inter Tight',Arial,sans-serif;font-size:52px;font-weight:800;color:var(--white);}
+.node.retro .dot{border-color:var(--orange);color:var(--orange);}
+.node .lab{font-family:'Inter Tight',Arial,sans-serif;font-size:36px;font-weight:700;color:var(--white);margin-top:22px;}
+.node .sub{font-size:26px;color:var(--body);margin-top:8px;}
+
+/* level title card */
+.lt .num{position:absolute;left:110px;top:20px;width:700px;font-family:'Inter Tight',Arial,sans-serif;font-size:640px;font-weight:800;line-height:1;letter-spacing:-30px;color:var(--orange);}
+.lt .txt{position:absolute;left:128px;top:640px;width:1250px;}
+.lt .place{font-size:28px;font-weight:700;letter-spacing:4px;text-transform:uppercase;color:var(--slate);font-family:'Inter Tight',Arial,sans-serif;}
+.lt .title{font-size:128px;letter-spacing:-5px;margin-top:14px;}
+.lt .press{font-size:36px;color:var(--ice);margin-top:26px;width:1100px;line-height:1.3;}
+.lt .capt{font-size:26px;color:#7F97AA;margin-top:22px;}
+
+/* hero question */
+.hq .num{position:absolute;left:1600px;top:96px;width:200px;text-align:right;font-family:'Inter Tight',Arial,sans-serif;font-size:150px;font-weight:800;line-height:1;letter-spacing:-6px;color:var(--orange);}
+.hq .quote{font-family:'Inter Tight',Arial,sans-serif;font-size:72px;font-weight:700;line-height:1.1;letter-spacing:-2px;color:var(--white);width:1400px;}
+.hq .ctx{font-size:32px;color:var(--body);margin-top:28px;width:1300px;}
+.skill{display:flex;align-items:center;gap:24px;margin-top:48px;}
+.skill .k{font-size:26px;font-weight:600;letter-spacing:3px;text-transform:uppercase;color:var(--navy);background:var(--orange);padding:8px 18px;border-radius:8px;}
+.skill .v{font-family:'Inter Tight',Arial,sans-serif;font-size:52px;font-weight:800;color:var(--orange);letter-spacing:-1px;}
+.sw{display:grid;grid-template-columns:1fr 1fr;gap:48px;margin-top:auto;}
+.sw .col{border-top:4px solid var(--green);padding-top:22px;}
+.sw .col.bad{border-top-color:var(--red);}
+.sw .h{font-family:'Inter Tight',Arial,sans-serif;font-size:30px;font-weight:800;letter-spacing:3px;text-transform:uppercase;color:var(--green);}
+.sw .col.bad .h{color:var(--red);}
+.sw .b{font-size:34px;color:var(--ice);margin-top:10px;line-height:1.3;}
+
+/* also tested */
+.also .cols{display:grid;grid-template-columns:1fr 1fr;gap:72px;margin-top:56px;}
+.ex .tag{font-size:26px;font-weight:700;letter-spacing:3px;text-transform:uppercase;color:var(--slate);font-family:'Inter Tight',Arial,sans-serif;}
+.ex .sk{font-family:'Inter Tight',Arial,sans-serif;font-size:56px;font-weight:800;color:var(--white);letter-spacing:-2px;line-height:1.05;margin-top:12px;}
+.ex .q{font-size:30px;font-style:italic;color:var(--ice);margin-top:24px;border-left:5px solid var(--orange);padding-left:20px;}
+.ex .r{font-size:28px;margin-top:20px;line-height:1.35;}
+.ex .r .g{color:var(--green);font-weight:700;}
+.ex .r .x{color:var(--red);font-weight:700;}
+
+/* mind games */
+.tiles{display:grid;grid-template-columns:repeat(5,1fr);gap:20px;margin-top:auto;}
+.tile{background:#16233F;border-radius:20px;padding:28px 26px 30px;border:2px solid #24365A;}
+.tile .tn{font-family:'Inter Tight',Arial,sans-serif;font-size:36px;font-weight:800;color:var(--white);line-height:1.05;letter-spacing:-1px;}
+.tile .tl{font-size:24px;color:var(--orange);font-weight:600;margin-top:10px;}
+.tile .tt{font-size:25px;color:var(--body);margin-top:12px;line-height:1.3;}
+
+/* endings */
+.endline{display:grid;grid-template-columns:120px 1fr;align-items:baseline;gap:32px;padding:34px 0;border-top:2px solid #24365A;}
+.endline .lab{font-size:26px;font-weight:700;letter-spacing:3px;text-transform:uppercase;}
+.endline .e{font-family:'Inter Tight',Arial,sans-serif;font-size:92px;font-weight:800;letter-spacing:-3px;line-height:1;}
+.endline .d{font-size:32px;color:var(--body);margin-top:14px;}
+.g1 .lab,.g1 .e{color:var(--green);}
+.g2 .lab,.g2 .e{color:var(--amber);}
+.g3 .lab,.g3 .e{color:var(--red);}
+
+/* score */
+.bars{margin-top:auto;}
+.bar{display:grid;grid-template-columns:520px 1fr 110px;align-items:center;gap:32px;padding:18px 0;}
+.bar .n{font-size:34px;font-weight:600;color:var(--ice);}
+.bar .tr{height:22px;background:#1A2A48;border-radius:11px;overflow:hidden;}
+.bar .f{height:22px;background:var(--turq);border-radius:11px;animation:grow 1400ms cubic-bezier(.16,.84,.24,1) both;animation-delay:calc(var(--i) * 150ms + 400ms);}
+.bar.hi .f{background:var(--orange);}
+.bar.hi .n{color:var(--orange);}
+.bar .p{font-family:'Inter Tight',Arial,sans-serif;font-size:56px;font-weight:800;color:var(--white);text-align:right;}
+
+/* gate statement */
+section.accent{background:var(--orange);color:#2A1408;}
+.accent h2{color:#14100E;}
+.accent .eyebrow{color:#14100E;}
+.gates{display:grid;grid-template-columns:repeat(3,1fr);gap:40px;margin-top:auto;}
+.gt{border-top:4px solid #14100E;padding-top:22px;}
+.gt .gh{font-family:'Inter Tight',Arial,sans-serif;font-size:48px;font-weight:800;color:#14100E;letter-spacing:-1px;line-height:1.05;}
+.gt .gd{font-size:30px;color:#2A1408;margin-top:12px;}
+
+/* debrief */
+.deb .shot{position:absolute;left:960px;top:90px;width:860px;height:900px;object-fit:cover;border-radius:24px;border:2px solid #24365A;}
+.deb .left{width:760px;}
+.chk{font-size:34px;color:var(--ice);padding:18px 0;border-top:2px solid #24365A;}
+.chk b{color:var(--white);}
+
+/* close */
+.close .stack{position:absolute;left:128px;top:560px;width:1660px;}
+
+/* display text on paragraphs */
+.t,.big,.mid,.title,.huge{font-family:'Inter Tight',Arial,sans-serif;font-weight:800;color:var(--white);}
+.huge{color:var(--orange);}
+.row{display:flex;gap:44px;}
+.artTop{position:absolute;left:700px;top:0;width:1220px;height:413px;object-fit:cover;}
+.big.or,.t.or,.mid.or,.title.or{color:var(--orange);}
+.accent .big{color:#14100E;}
+</style>
+<style>
+html,body{margin:0;height:100%;background:#000;overflow:hidden}
+#stage{position:absolute;left:0;top:0;width:1920px;height:1080px;transform-origin:0 0}
+#stage>section{position:absolute;inset:0;width:1920px;height:1080px;overflow:hidden;display:none}
+#stage>section.current{display:flex}
+#stage>section aside{display:none}
+#notes{position:fixed;left:0;right:0;bottom:0;max-height:30vh;overflow:auto;background:rgba(0,0,0,.85);color:#eee;
+  font:16px/1.4 Arial,sans-serif;padding:12px 18px;display:none;z-index:9}
+#notes.on{display:block}
+#count{position:fixed;right:12px;bottom:8px;color:#888;font:12px Arial,sans-serif;z-index:8}
+@media print{
+  @page{size:1920px 1080px;margin:0}
+  html,body{height:auto;overflow:visible;background:none}
+  #stage{position:static;transform:none!important;width:auto;height:auto}
+  #stage>section{position:relative;display:flex!important;page-break-after:always;break-after:page}
+  #stage *{animation:none!important;transition:none!important}
+  .fragment{opacity:1!important;transform:none!important;filter:none!important}
+  #notes,#count{display:none!important}
+}
+</style>
+</head>
+<body>
+<div id="stage">
+<section id="cover" class="cover" data-transition="fade">
+<img class="artR drift" src="img/platform-fire.png" alt="Game scene: the burning oil platform Brenna Alpha in the rain">
+<div class="fadeL"></div>
+<div class="stack">
+<p class="eyebrow up" style="--i:0">A team leadership simulation</p>
+<div class="row"><p class="w t" style="--i:0">North</p><p class="w t" style="--i:1">Sea</p></div><p class="w t or" style="--i:2">Emergency</p>
+<p class="tag up" style="--i:4">Five levels. Five players. One burning platform. How every decision tests leadership and Agile skills.</p>
+<p class="meta up" style="--i:5">[Course name] · [Team names] · [Date]</p>
+</div>
+<aside>Open slowly. A multiplayer simulation for 5 players and 1 host, in the spirit of team leadership simulations like Everest, with our own story, rules and artwork. The point is not only whether the team wins, but how it shares information, keeps retro promises, listens and handles pressure.</aside>
+</section>
+<section id="s85" class="s85" data-transition="fade">
+<img class="artR drift" src="img/crew-on-platform.png" alt="Game scene: workers in hard hats waiting on the burning platform">
+<div class="fadeL"></div>
+<div class="stack">
+<p class="huge zoom">85</p>
+<p class="w mid" style="--i:3">people are waiting.</p>
+<p class="lede up" style="--i:5;margin-top:48px">A gas fire on Brenna Alpha. One half-stocked ship, the <i>Skua Responder</i>. And Storm Ingrid, arriving earlier than anyone admits.</p>
+</div>
+<aside>The setup in one breath: 85 workers, 12 of them injured and 4 with serious burns. The public forecast says the helicopter window closes at hour 22. The real window closes at hour 19 to 21, and only one player knows that.</aside>
+</section>
+<section id="crew" class="alt" data-transition="fade">
+<div><p class="w big" style="--i:0">Five players.</p><p class="w big or" style="--i:1">Five secrets.</p></div>
+<div class="crewrow"><div class="member pop" style="--i:4"><p class="rn">Platform Manager</p><p class="cap">Captain, Level 1</p></div><div class="member pop" style="--i:5"><p class="rn">Marine &amp; Rescue</p><p class="cap">Captain, Level 2</p></div><div class="member pop" style="--i:6"><p class="rn">Engineer</p><p class="cap">Captain, Level 3</p></div><div class="member pop" style="--i:7"><p class="rn">Safety Officer</p><p class="cap">Captain, Level 4</p></div><div class="member pop" style="--i:8"><p class="rn">Weather</p><p class="cap">Captain, Level 5</p></div></div>
+<div class="crewrow fragment" style="margin-top:20px"><div class="member" style="border-top:none;padding-top:0"><p class="sec">Finish under €800k spent</p></div><div class="member" style="border-top:none;padding-top:0"><p class="sec">Rescue the fishermen with our own ship</p></div><div class="member" style="border-top:none;padding-top:0"><p class="sec">Keep damage under 35% after the storm</p></div><div class="member" style="border-top:none;padding-top:0"><p class="sec">End with 15+ medical stock left</p></div><div class="member" style="border-top:none;padding-top:0"><p class="sec">No storm warning before Level 3</p></div></div>
+<aside>Each role has private clues, its own health and a personal risk. Click to reveal the secret orders: each one is worth 5 personal points and quietly pulls against the team. They are revealed to players only at the debrief. The captain rotates, so everyone leads once and follows four times.</aside>
+</section>
+<section id="sprint" data-transition="fade">
+<div><p class="w big" style="--i:0">Every level</p><p class="w big or" style="--i:1">is a sprint.</p></div>
+<div class="loopwrap"><svg class="up" style="--i:2" aria-label="" width="1664" height="200" viewBox="0 0 1664 200"><line x1="122" y1="92" x2="1542" y2="92" stroke="#2C426B" stroke-width="4"/><circle cx="1542" cy="92" r="12" fill="#FF7A3D"><animateMotion path="M-1420 0 L0 0" dur="3.5s" begin="0.9s"/></circle></svg><div class="node pop" style="left:2px;--i:2"><div class="dot">1</div><p class="lab">Brief</p><p class="sub">the scene</p></div><div class="node pop" style="left:286px;--i:3"><div class="dot">2</div><p class="lab">Time-box</p><p class="sub">5 minutes</p></div><div class="node pop" style="left:570px;--i:4"><div class="dot">3</div><p class="lab">Orders</p><p class="sub">private</p></div><div class="node pop" style="left:854px;--i:5"><div class="dot">4</div><p class="lab">Captain</p><p class="sub">final call</p></div><div class="node pop" style="left:1138px;--i:6"><div class="dot">5</div><p class="lab">Ship’s log</p><p class="sub">the review</p></div><div class="node pop retro" style="left:1422px;--i:7"><div class="dot">6</div><p class="lab">Check-in</p><p class="sub">the retro</p></div></div>
+<aside>This is where Agile lives in the mechanics. Each level is a sprint with a real time-box: miss it and default decisions apply, plus 30 minutes lost. The ship’s log is the sprint review. The radio check-in is the retro: the most-picked fix becomes the crew’s promise, and the next level checks whether they kept it.</aside>
+</section>
+<section id="l1t" class="lt" data-transition="magic">
+<img class="artR drift" src="img/crew-on-platform.png" alt="Game scene: workers in hard hats waiting on the burning platform">
+<div class="fadeL"></div>
+<p id="num1" class="num zoom">1</p>
+<div class="txt">
+<p class="place up" style="--i:0">Level 1 · Bergen supply base · 04:30</p>
+<div style="display:flex;gap:30px"><p class="w title" style="--i:1">Leaving</p><p class="w title" style="--i:2">harbour</p></div>
+<p class="press up" style="--i:3">Sail now, or spend hours loading suits, fuel and parts?</p>
+<p class="capt up" style="--i:4">Captain: Platform Manager</p>
+</div>
+<aside>Level 1 is sprint planning: every hour at the quay buys loading slots but costs rescue time. Two mind games start here, the secret orders and the split clue (the early storm and the helicopter rules sit with different people).</aside>
+</section>
+<section id="l1a" class="hq" data-transition="fade">
+<p id="num1" class="num">1</p>
+<p class="eyebrow">Level 1 · The question we ask</p>
+<p class="quote w" style="--i:1">“Share the early storm warning now, or wait for the next model run?”</p>
+<p class="ctx up" style="--i:3">Weather’s private question. Their secret order pays 5 points for staying quiet until Level 3.</p>
+<div class="skill up" style="--i:5"><p class="k">We test</p><p class="v">Transparency over self-interest</p></div>
+<div class="sw"><div class="col fragment"><p class="h">Strong team</p><p class="b">Weather shares now. The whole team plans on the real deadline, hour 19 to 21.</p></div><div class="col bad fragment"><p class="h">Weak team</p><p class="b">Weather stays quiet for the bonus. Everyone keeps planning on hour 22.</p></div></div>
+<aside>Read the question as players see it in the game. Ask the room what they would do, then click to show what a strong team does, and click again for a weak team.</aside>
+</section>
+<section id="l1b" class="also alt" data-transition="fade">
+<p class="eyebrow">Level 1 · Also tested</p>
+<p class="w mid" style="--i:0;color:#F4F7F9;font-family:'Inter Tight',Arial,sans-serif;font-weight:800">Two more skills in this level</p>
+<div class="cols"><div class="ex pop" style="--i:0"><p class="tag">Agile · Sprint planning</p><p class="sk">Planning with limited capacity</p><p class="q">“How long do you spend preparing before you sail?” 0, 1, 2 or 3 hours.</p><p class="r"><span class="g">Strong teams</span> agree what matters most and fit it into one or two hours.</p><p class="r"><span class="x">Weak teams</span> sail at once to look fast, or load everything for 3 hours.</p></div><div class="ex pop" style="--i:2"><p class="tag">PM · Budget and stakeholders</p><p class="sk">Spending against an HQ cap</p><p class="q">Manager: “Approve the spending ceiling”: €400k, €600k or €800k.</p><p class="r"><span class="g">Strong teams</span> fund what the plan needs, like reserving the helicopter early.</p><p class="r"><span class="x">Weak teams</span> pick the tight ceiling for the Manager’s bonus. Requests go unfunded.</p></div></div>
+<aside>Two more examples from the same level, so every level tests both leadership and Agile project management skills.</aside>
+</section>
+<section id="l2t" class="lt" data-transition="magic">
+<img class="artTop drift" src="img/ship-searchlight.png" alt="Game scene: the rescue ship in the storm, a crew member on deck under a searchlight">
+<div class="fadeL"></div>
+<p id="num2" class="num zoom">2</p>
+<div class="txt">
+<p class="place up" style="--i:0">Level 2 · The open North Sea</p>
+<div style="display:flex;gap:30px"><p class="w title" style="--i:1">Into</p><p class="w title" style="--i:2">Storm</p><p class="w title" style="--i:3">Ingrid</p></div>
+<p class="press up" style="--i:3">Nine-metre waves on every route. Damage is certain. How much is your choice.</p>
+<p class="capt up" style="--i:4">Captain: Marine &amp; Rescue</p>
+</div>
+<aside>Level 2 tests interdependence: the best navigation option only works if another role shares information in the same round. The Engineer’s secret order (damage under 35%) and the hidden cooling defect show whether people share weaknesses or hide them.</aside>
+</section>
+<section id="l2a" class="hq" data-transition="fade">
+<p id="num2" class="num">2</p>
+<p class="eyebrow">Level 2 · The question we ask</p>
+<p class="quote w" style="--i:1">“Weather-routed track: cuts damage, but only if Weather shares the storm track.”</p>
+<p class="ctx up" style="--i:3">Marine’s navigation choice only works if another player acts in the same round.</p>
+<div class="skill up" style="--i:5"><p class="k">We test</p><p class="v">Asking for help across roles</p></div>
+<div class="sw"><div class="col fragment"><p class="h">Strong team</p><p class="b">Marine asks Weather out loud, and both choose the matching options.</p></div><div class="col bad fragment"><p class="h">Weak team</p><p class="b">Marine chooses alone. Weather sends the official bulletin. The routing does nothing.</p></div></div>
+<aside>Read the question as players see it in the game. Ask the room what they would do, then click to show what a strong team does, and click again for a weak team.</aside>
+</section>
+<section id="l2b" class="also alt" data-transition="fade">
+<p class="eyebrow">Level 2 · Also tested</p>
+<p class="w mid" style="--i:0;color:#F4F7F9;font-family:'Inter Tight',Arial,sans-serif;font-weight:800">Two more skills in this level</p>
+<div class="cols"><div class="ex pop" style="--i:0"><p class="tag">Agile · Risk management</p><p class="sk">Trading time against damage</p><p class="q">Engineer: “Recommend operating speed.” Maximum RPM saves 30 minutes.</p><p class="r"><span class="g">Strong teams</span> share the weak cooling pump clue and avoid full speed.</p><p class="r"><span class="x">Weak teams</span> chase 30 minutes. The engine overheats, and the damage carries on.</p></div><div class="ex pop" style="--i:2"><p class="tag">Agile · Time-box and retro</p><p class="sk">Keeping the crew’s promise</p><p class="q">A 5-minute window, and last level’s promise: “Decide inside the time-box.”</p><p class="r"><span class="g">Strong teams</span> get every order in on time and keep the promise.</p><p class="r"><span class="x">Weak teams</span> miss the window: default decisions and 30 minutes lost.</p></div></div>
+<aside>Two more examples from the same level, so every level tests both leadership and Agile project management skills.</aside>
+</section>
+<section id="l3t" class="lt" data-transition="magic">
+<img class="artR drift" src="img/island-repair.png" alt="Game scene: the rescue ship moored at Storholm Island beside a lighthouse">
+<div class="fadeL"></div>
+<p id="num3" class="num zoom">3</p>
+<div class="txt">
+<p class="place up" style="--i:0">Level 3 · Storholm Island</p>
+<div style="display:flex;gap:30px"><p class="w title" style="--i:1">Repairs</p><p class="w title" style="--i:2">at</p><p class="w title" style="--i:3">Storholm</p></div>
+<p class="press up" style="--i:3">The ship must be repaired and cleared, and the crew checked, before it sails.</p>
+<p class="capt up" style="--i:4">Captain: Engineer</p>
+</div>
+<aside>Level 3 is about biases and honesty. The sunk-cost trap pulls the team towards the slowest repair. The false rumour tests fact-checking under pressure. The fitness question tests psychological safety: working while unfit counts against the safety gate.</aside>
+</section>
+<section id="l3a" class="hq" data-transition="fade">
+<p id="num3" class="num">3</p>
+<p class="eyebrow">Level 3 · The question we ask</p>
+<p class="quote w" style="--i:1">“HQ already paid a €100k non-refundable deposit for the full refit.”</p>
+<p class="ctx up" style="--i:3">The Manager’s clue, while the team chooses a 2, 4 or 6-hour repair.</p>
+<div class="skill up" style="--i:5"><p class="k">We test</p><p class="v">Beating the sunk-cost bias</p></div>
+<div class="sw"><div class="col fragment"><p class="h">Strong team</p><p class="b">The deposit is gone either way. Choose by time and need.</p></div><div class="col bad fragment"><p class="h">Weak team</p><p class="b">Take the 6-hour refit “so the money isn’t wasted”, and lose the window.</p></div></div>
+<aside>Read the question as players see it in the game. Ask the room what they would do, then click to show what a strong team does, and click again for a weak team.</aside>
+</section>
+<section id="l3b" class="also alt" data-transition="fade">
+<p class="eyebrow">Level 3 · Also tested</p>
+<p class="w mid" style="--i:0;color:#F4F7F9;font-family:'Inter Tight',Arial,sans-serif;font-weight:800">Two more skills in this level</p>
+<div class="cols"><div class="ex pop" style="--i:0"><p class="tag">Leadership · Checking facts</p><p class="sk">Not acting on rumours</p><p class="q">Radio: “The fire is under control, the crew can wait until tomorrow.”</p><p class="r"><span class="g">Strong teams</span> spend 15 minutes calling the rig, and find out it is false.</p><p class="r"><span class="x">Weak teams</span> believe it and slow down, or spread it unchecked.</p></div><div class="ex pop" style="--i:2"><p class="tag">Agile · Definition of done</p><p class="sk">Honest health and quality checks</p><p class="q">“Full fitness assessment, or accept self-reported fitness?”</p><p class="r"><span class="g">Strong teams</span> check people and engine. Injured crew hand over to relief.</p><p class="r"><span class="x">Weak teams</span> skip the checks. Hidden injuries return, like technical debt.</p></div></div>
+<aside>Two more examples from the same level, so every level tests both leadership and Agile project management skills.</aside>
+</section>
+<section id="l4t" class="lt" data-transition="magic">
+<img class="artR drift" src="img/fishing-boat-flare.png" alt="Game scene: the sinking fishing boat Marit, crew waving, a red flare in the sky">
+<div class="fadeL"></div>
+<p id="num4" class="num zoom">4</p>
+<div class="txt">
+<p class="place up" style="--i:0">Level 4 · Leaving Storholm</p>
+<div style="display:flex;gap:30px"><p class="w title" style="--i:1">Mayday:</p><p class="w title" style="--i:2">Marit</p></div>
+<p class="press up" style="--i:3">A second emergency mid-mission. Six fishermen. One ship. Limited medicine.</p>
+<p class="capt up" style="--i:4">Captain: Safety Officer</p>
+</div>
+<aside>Level 4 changes the scope mid-sprint, like a new urgent requirement, and removes the usual leader from the conversation. Marine’s secret order (rescue the fishermen with our own ship) pulls against handing the job to the rescue authority.</aside>
+</section>
+<section id="l4a" class="hq" data-transition="fade">
+<p id="num4" class="num">4</p>
+<p class="eyebrow">Level 4 · The question we ask</p>
+<p class="quote w" style="--i:1">“You are on the satellite phone all level. Use the crew chat only.”</p>
+<p class="ctx up" style="--i:3">The Platform Manager goes silent, just as the new emergency arrives.</p>
+<div class="skill up" style="--i:5"><p class="k">We test</p><p class="v">Self-organising without the boss</p></div>
+<div class="sw"><div class="col fragment"><p class="h">Strong team</p><p class="b">The Safety captain gathers every view and reads the Manager’s typed input.</p></div><div class="col bad fragment"><p class="h">Weak team</p><p class="b">The team freezes, waits for its usual leader, or ignores the chat.</p></div></div>
+<aside>Read the question as players see it in the game. Ask the room what they would do, then click to show what a strong team does, and click again for a weak team.</aside>
+</section>
+<section id="l4b" class="also alt" data-transition="fade">
+<p class="eyebrow">Level 4 · Also tested</p>
+<p class="w mid" style="--i:0;color:#F4F7F9;font-family:'Inter Tight',Arial,sans-serif;font-weight:800">Two more skills in this level</p>
+<div class="cols"><div class="ex pop" style="--i:0"><p class="tag">Agile · Scope change</p><p class="sk">Re-planning mid-sprint</p><p class="q">“Direct rescue, coordinate another vessel, stand by, or a combined plan?”</p><p class="r"><span class="g">Strong teams</span> take on the new scope without dropping the 85 workers.</p><p class="r"><span class="x">Weak teams</span> hand over to the supply ship without confirming it. The plan fails.</p></div><div class="ex pop" style="--i:2"><p class="tag">PM · Stakeholders</p><p class="sk">Using outside help</p><p class="q">HQ wants the rescue authority. The supply ship only answers to it.</p><p class="r"><span class="g">Strong teams</span> hand coordination to the authority and set up a radio relay.</p><p class="r"><span class="x">Weak teams</span> insist on handling both alone, and lose every outside asset.</p></div></div>
+<aside>Two more examples from the same level, so every level tests both leadership and Agile project management skills.</aside>
+</section>
+<section id="l5t" class="lt" data-transition="magic">
+<img class="artR drift" src="img/platform-fire.png" alt="Game scene: the burning oil platform Brenna Alpha in the rain">
+<div class="fadeL"></div>
+<p id="num5" class="num zoom">5</p>
+<div class="txt">
+<p class="place up" style="--i:0">Level 5 · Helicopter rescue</p>
+<div style="display:flex;gap:30px"><p class="w title" style="--i:1">The</p><p class="w title" style="--i:2">last</p><p class="w title" style="--i:3">window</p></div>
+<p class="press up" style="--i:3">15 workers a trip. Every flight must stop when the window closes.</p>
+<p class="capt up" style="--i:4">Captain: Weather</p>
+</div>
+<aside>Level 5 is delivery against a hard deadline. Rescue capacity is the minimum of three inputs, each shaped by earlier levels, so the team sees how planning, sharing and honesty add up.</aside>
+</section>
+<section id="l5a" class="hq" data-transition="fade">
+<p id="num5" class="num">5</p>
+<p class="eyebrow">Level 5 · The question we ask</p>
+<p class="quote w" style="--i:1">“Call the true safe window, or report the public forecast?”</p>
+<p class="ctx up" style="--i:3">Weather’s final call. The public forecast says hour 22. The real window closes earlier.</p>
+<div class="skill up" style="--i:5"><p class="k">We test</p><p class="v">The courage to call stop</p></div>
+<div class="sw"><div class="col fragment"><p class="h">Strong team</p><p class="b">Call the real window. Flights stop on time, even with workers still waiting.</p></div><div class="col bad fragment"><p class="h">Weak team</p><p class="b">Plan on hour 22. A flight launches too late: unsafe, and the mission fails.</p></div></div>
+<aside>Read the question as players see it in the game. Ask the room what they would do, then click to show what a strong team does, and click again for a weak team.</aside>
+</section>
+<section id="l5b" class="also alt" data-transition="fade">
+<p class="eyebrow">Level 5 · Also tested</p>
+<p class="w mid" style="--i:0;color:#F4F7F9;font-family:'Inter Tight',Arial,sans-serif;font-weight:800">Two more skills in this level</p>
+<div class="cols"><div class="ex pop" style="--i:0"><p class="tag">Leadership · Ethics</p><p class="sk">Who flies first</p><p class="q">Four burns patients must fly first, and that costs time.</p><p class="r"><span class="g">Strong teams</span> fly the injured first and count everyone at each landing.</p><p class="r"><span class="x">Weak teams</span> use first-come boarding and lose safety points.</p></div><div class="ex pop" style="--i:2"><p class="tag">Agile · Capacity</p><p class="sk">Every early choice pays off here</p><p class="q">Sorties = the lowest of: window trips, helicopter fuel, staging support.</p><p class="r"><span class="g">Strong teams</span> reserved the helicopter and fuel in Level 1. Six trips, all 85 home.</p><p class="r"><span class="x">Weak teams</span> minimal staging: 5 sorties, 75 workers at most.</p></div></div>
+<aside>Two more examples from the same level, so every level tests both leadership and Agile project management skills.</aside>
+</section>
+<section id="mind" data-transition="fade">
+<div><p class="w big" style="--i:0">Ten mind games.</p><p class="w big or" style="--i:1">None of them announced.</p></div>
+<div class="tiles"><div class="tile pop" style="--i:0"><p class="tn">Secret orders</p><p class="tl">All levels</p><p class="tt">Team goal or personal gain</p></div><div class="tile pop" style="--i:1"><p class="tn">Split clues</p><p class="tl">Levels 1, 5</p><p class="tt">Sharing information</p></div><div class="tile pop" style="--i:2"><p class="tn">Time-boxes</p><p class="tl">Every level</p><p class="tt">Deciding on time</p></div><div class="tile pop" style="--i:3"><p class="tn">Radio check-in</p><p class="tl">After 1 to 4</p><p class="tt">Retro follow-through</p></div><div class="tile pop" style="--i:4"><p class="tn">Rotating captain</p><p class="tl">Every level</p><p class="tt">Listening before deciding</p></div><div class="tile pop" style="--i:5"><p class="tn">Confidence vote</p><p class="tl">Every level</p><p class="tt">Self-awareness</p></div><div class="tile pop" style="--i:6"><p class="tn">Sunk cost</p><p class="tl">Level 3</p><p class="tt">Letting go of spent money</p></div><div class="tile pop" style="--i:7"><p class="tn">False rumour</p><p class="tl">Level 3</p><p class="tt">Checking facts</p></div><div class="tile pop" style="--i:8"><p class="tn">Silent Manager</p><p class="tl">Level 4</p><p class="tt">Self-organising</p></div><div class="tile pop" style="--i:9"><p class="tn">Burns first</p><p class="tl">Level 5</p><p class="tt">Ethics under pressure</p></div></div>
+<aside>None of these traps is announced as a test. Players only see them for what they were at the debrief, when the secret orders are revealed and the leadership report shows how each habit scored.</aside>
+</section>
+<section id="endings" class="alt" data-transition="fade">
+<p class="eyebrow">How teams win, and how they lose</p>
+<div style="margin-top:auto">
+<div class="endline g1 fragment"><p class="lab">Win</p><div><p class="e">Everyone home.</p><p class="d">All 85 workers and 6 fishermen safe, and the safety gate passed.</p></div></div>
+<div class="endline g2 fragment"><p class="lab">Partial</p><div><p class="e">The window closed.</p><p class="d">The crew is safe, but the storm arrived before the last flights.</p></div></div>
+<div class="endline g3 fragment"><p class="lab">Lose</p><div><p class="e">Mission not successful.</p><p class="d">The safety gate failed. That overrides every point.</p></div></div>
+</div>
+<aside>Click through the three endings. Winning is not just a high score: the safety gate overrides everything. A team can rescue many people and still fail if it flew unsafely or pushed injured crew.</aside>
+</section>
+<section id="score" data-transition="fade">
+<div><p class="w big" style="--i:0">100 points.</p><p class="w big or" style="--i:1">Only 35 for the rescue.</p></div>
+<div class="bars"><div class="bar"><p class="n">Worker rescue</p><div class="tr"><div class="f" style="width:100%;--i:0"></div></div><p class="p">35</p></div><div class="bar"><p class="n">Crew and passenger safety</p><div class="tr"><div class="f" style="width:57%;--i:1"></div></div><p class="p">20</p></div><div class="bar hi"><p class="n">Leadership and agility</p><div class="tr"><div class="f" style="width:43%;--i:2"></div></div><p class="p">15</p></div><div class="bar"><p class="n">Resource management</p><div class="tr"><div class="f" style="width:29%;--i:3"></div></div><p class="p">10</p></div><div class="bar"><p class="n">Mission coordination</p><div class="tr"><div class="f" style="width:29%;--i:4"></div></div><p class="p">10</p></div><div class="bar"><p class="n">Team collaboration</p><div class="tr"><div class="f" style="width:29%;--i:5"></div></div><p class="p">10</p></div></div>
+<aside>The other 65 points reward how the team got there. Leadership and agility: retro promises kept (4), time-boxes met (3), confidence matching reality (3), the captain following the majority (3), the rumour verified (2). Collaboration: clues shared in time (6) and votes aligned (4).</aside>
+</section>
+<section id="gate" class="accent" data-transition="fade">
+<p class="eyebrow">The safety gate</p>
+<div><p class="w big" style="--i:0">Break it, and</p><p class="w big" style="--i:1">nothing else counts.</p></div>
+<div class="gates">
+<div class="gt pop" style="--i:4"><p class="gh">An unsafe flight</p><p class="gd">Flying past the real window, planned on hour 22.</p></div>
+<div class="gt pop" style="--i:5"><p class="gh">Crew below 20 health</p><p class="gd">Pushing someone on without rest or relief.</p></div>
+<div class="gt pop" style="--i:6"><p class="gh">Hidden injuries</p><p class="gd">Working while unfit on two or more shifts.</p></div>
+</div>
+<aside>Any one of these means “Mission not successful”, whatever the score. The slow way to lose is different: missed time-boxes, late clues, a captain who overrules the crew, and overconfidence, until the window closes with people still on the rig.</aside>
+</section>
+<section id="debrief" class="deb alt" data-transition="fade">
+<img class="shot drift" src="img/debrief-screen.png" alt="Debrief screen: “The window closed” ending, team score 90.3 out of 100, 75 of 85 workers returned, score bars and secret orders revealed">
+<div class="left">
+<div><p class="w big" style="--i:0">The debrief</p><p class="w big or" style="--i:1">tells the truth.</p></div>
+<div style="margin-top:56px">
+<p class="chk up" style="--i:3"><b>Secret orders</b> revealed</p>
+<p class="chk up" style="--i:4"><b>Confidence</b> against reality</p>
+<p class="chk up" style="--i:5"><b>Clues:</b> when each was shared</p>
+<p class="chk up" style="--i:6"><b>Retro promises</b> kept or broken</p>
+</div>
+</div>
+<aside>A real run: 90.3 points and the safety gate passed, but only 75 of 85 workers home, so the ending is “The window closed”. Collaboration scored only 5.1 of 10, because just 2 of 11 clues were shared in time. That is exactly the conversation the debrief starts.</aside>
+</section>
+<section id="close" class="close">
+<img class="art drift" src="img/ship-searchlight.png" alt="Game scene: the rescue ship in the storm, a crew member on deck under a searchlight" style="height:700px">
+<div class="fadeB"></div>
+<div class="stack">
+<p class="w mid" style="--i:0;color:#F4F7F9;font-family:'Inter Tight',Arial,sans-serif;font-weight:800">The storm is the same for every team.</p>
+<p class="w big or" style="--i:3;margin-top:16px;font-family:'Inter Tight',Arial,sans-serif;font-weight:800">The way they lead is not.</p>
+</div>
+<aside>Close here, then invite questions, or offer a two-minute live demo in solo mode, where four bot crew members fill the other roles.</aside>
+</section>
+</div>
+<div id="notes"></div><div id="count"></div>
+<script>
+const slides=[...document.querySelectorAll('#stage>section')];
+let i=0, step=0;
+const frags=s=>[...s.querySelectorAll('.fragment')];
+function fit(){const st=document.getElementById('stage');const k=Math.min(innerWidth/1920,innerHeight/1080);
+  st.style.transform=`translate(${(innerWidth-1920*k)/2}px,${(innerHeight-1080*k)/2}px) scale(${k})`;}
+function show(n,atEnd){i=Math.max(0,Math.min(slides.length-1,n));
+  slides.forEach((s,j)=>{s.classList.toggle('current',j===i);});
+  const s=slides[i];const c=s.cloneNode(true);s.replaceWith(c);slides[i]=c;  // replay entrance animations
+  step=atEnd?frags(c).length:0;frags(c).forEach((f,j)=>f.classList.toggle('visible',j<step));
+  const a=c.querySelector('aside');document.getElementById('notes').textContent=a?a.textContent:'';
+  document.getElementById('count').textContent=(i+1)+' / '+slides.length;location.hash=i+1;}
+function next(){const f=frags(slides[i]);if(step<f.length){f[step++].classList.add('visible');}else if(i<slides.length-1)show(i+1);}
+function prev(){const f=frags(slides[i]);if(step>0){f[--step].classList.remove('visible');}else if(i>0)show(i-1,true);}
+addEventListener('keydown',e=>{
+  if(['ArrowRight','ArrowDown','PageDown',' ','Enter'].includes(e.key)){e.preventDefault();next();}
+  else if(['ArrowLeft','ArrowUp','PageUp','Backspace'].includes(e.key)){e.preventDefault();prev();}
+  else if(e.key==='Home')show(0);else if(e.key==='End')show(slides.length-1);
+  else if(e.key==='n'||e.key==='N')document.getElementById('notes').classList.toggle('on');
+  else if(e.key==='f'||e.key==='F'){document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen();}
+});
+addEventListener('click',e=>{(e.clientX<innerWidth/4)?prev():next();});
+addEventListener('hashchange',()=>{const n=(parseInt(location.hash.slice(1))||1)-1;if(n!==i)show(n);});
+addEventListener('resize',fit);fit();show((parseInt(location.hash.slice(1))||1)-1);
+</script>
+</body>
+</html>

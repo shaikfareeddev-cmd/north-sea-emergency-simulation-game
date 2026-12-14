@@ -102,6 +102,12 @@ To play in a classroom on one Wi-Fi network, run it on the host laptop and have 
 
 Notes: free Render services sleep after 15 minutes idle and take about a minute to wake, so open the site a minute before class. Rooms live in memory and are cleared after 8 idle hours or a restart, so download results at the end of each session. Any Node host that supports long-lived HTTP connections works too (Railway, Fly.io, a small VPS).
 
+## Slides and docs
+
+- [`slides/`](slides/): two presentation decks on how the game tests leadership and Agile skills, a cinematic 25-slide keynote and a 15-slide detailed version. Open `index.html` in a browser to present, or use the PDFs.
+- [`docs/design-brief.pdf`](docs/design-brief.pdf): the original design brief (roles, rounds, state systems, scoring).
+- [`docs/ROADMAP.md`](docs/ROADMAP.md): ranked ideas for the next version.
+
 ## How it is built
 
 - `src/engine.js`: deterministic rule engine. Pure functions over a JSON game state: rounds, health, carry-forward resources, scoring, captain rotation, retros, rumour and secret orders. Optional seed for repeatable scenarios.
@@ -122,6 +128,10 @@ Notes: free Render services sleep after 15 minutes idle and take about a minute 
 | Player on a phone | Debrief |
 |---|---|
 | ![Player orders](docs/screens/player-orders.png) | ![Debrief](docs/screens/debrief.png) |
+
+| Solo mode with bot crew |
+|---|
+| ![Solo mode](docs/screens/solo-level1.png) |
 
 ---
 

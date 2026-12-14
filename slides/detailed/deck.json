@@ -1,0 +1,12 @@
+{"v":5,"createdOnFiles":{"v":1,"at":"2026-12-14T00:34:00Z"},"lists":"css","format":{"v":1,"shared":["project/deck.css"]},
+"title":"North Sea Emergency: how the game tests leadership",
+"cover":"cover",
+"order":["cover","mission","crew","sprint","l1","l2","l3","l4","l5","mindgames","endings","score","lose","debrief","close"],
+"sections":{
+"s1":{"description":"The story, the crew and how every level runs as a sprint.","start":"cover"},
+"s2":{"description":"Each of the five levels: the real in-game questions and which leadership and Agile skills they test.","start":"l1"},
+"s3":{"description":"The mind games, how teams win, how they lose and what the debrief shows.","start":"mindgames"}},
+"faces":{
+"barlow-condensed":{"family":"Barlow Condensed","href":"https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700&display=swap"},
+"barlow":{"family":"Barlow","href":"https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600&display=swap"}},
+"designSystems":[]}
